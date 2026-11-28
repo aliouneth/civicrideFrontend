@@ -99,7 +99,7 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
   return (
     <Card className="p-6">
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        <div className="grid grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Input name="name" label="Full name" defaultValue={driver.user.name} required />
           <Input name="email" label="Email" type="email" defaultValue={driver.user.email} required />
         </div>
