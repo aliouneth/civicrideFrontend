@@ -9,32 +9,11 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { AddressAutocomplete, type AddressSuggestion } from "@/components/ui/AddressAutocomplete";
 
-/** Wisconsin fire-number pattern: E#### or W#### followed by road name */
-const WI_FIRE_NUMBER_PATTERN = /^([EW])(\d{3,5})\s+(.+)/i;
-
 /** Provider/network failure: distinct from "no match for this address". */
 class GeocodingUnavailable extends Error {}
 
 async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
   if (!address.trim()) return null;
-
-  // Try Wisconsin fire-number parsing first (E4104 N. Rail Rd, W1919 Vandenberg Street)
-  // Nominatim cannot handle Wisconsin's coordinate-based addressing system
-  const fireMatch = address.trim().match(WI_FIRE_NUMBER_PATTERN);
-  if (fireMatch) {
-    const [, ew, coordStr, road] = fireMatch;
-    const coord = parseInt(coordStr, 10);
-    // Approximate conversion: 1000 units ≈ 1 mile at Wisconsin's latitude
-    // Base: ~42.5°N, -90.7°W
-    const unitsPerDegree = 69.0;
-    const lngDelta = (ew === 'E' ? 1 : -1) * (coord / 1000) / unitsPerDegree;
-    // rough lat adjustment for N/S road prefix (handles "N." or "N " prefix)
-    const normalizedRoad = road.toUpperCase();
-    const lat = 42.5 + (normalizedRoad.startsWith('N.') || normalizedRoad.startsWith('N ') ? 0.02 : normalizedRoad.startsWith('S.') || normalizedRoad.startsWith('S ') ? -0.02 : 0);
-    const baseLng = -90.7;
-    const lng = baseLng + lngDelta;
-    return { lat, lng };
-  }
 
   try {
     const res = await fetch(`/api/geocode?q=${encodeURIComponent(address)}`);
