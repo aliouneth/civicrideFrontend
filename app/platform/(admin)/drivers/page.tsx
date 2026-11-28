@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { useAddressLookup } from "@/lib/address-lookup";
 
 interface DriverRow {
   id: number;
@@ -108,33 +109,25 @@ export default function PlatformDriversPage() {
     router.refresh();
   };
 
-  const saveDriver = async () => {
+  const saveDriver = async (payload: Record<string, unknown>) => {
     if (!editingDriver) return;
     setLoading(true);
     try {
       const method = editingDriver.id ? "PATCH" : "POST";
-      await fetch(
+      const res = await fetch(
         `/api/drivers${editingDriver.id ? `/${editingDriver.id}` : ""}`,
         {
           method,
           credentials: "include",
           headers: { "Content-Type": "application/json", "X-Tenant": "platform" },
-          body: JSON.stringify({
-            home_address: editingDriver.home_address,
-            home_lat: editingDriver.home_lat,
-            home_lng: editingDriver.home_lng,
-            onboarding_status: editingDriver.onboarding_status,
-            vehicle_make: editingDriver.vehicle_make,
-            vehicle_model: editingDriver.vehicle_model,
-            vehicle_year: editingDriver.vehicle_year,
-            vehicle_color: editingDriver.vehicle_color,
-            vehicle_plate: editingDriver.vehicle_plate,
-            seats: editingDriver.seats,
-            license_number: editingDriver.license_number,
-            license_expiry: editingDriver.license_expiry,
-          }),
+          body: JSON.stringify(payload),
         }
       );
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const message = body.message ?? Object.values(body.errors ?? {}).flat()[0];
+        throw new Error(message ?? "Save failed.");
+      }
       setError(null);
       closeModal();
       loadDrivers(searchQuery, 1);
@@ -271,125 +264,153 @@ export default function PlatformDriversPage() {
         )}
 
         {/* Edit/Add Driver Modal */}
-        {modalOpen && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur z-50 flex items-center justify-center">
-            <div className="bg-card rounded-xl p-6 w-full max-w-md max-transform scale-100">
-              <h2 className="text-xl font-semibold mb-4">
-                {editingDriver?.id ? "Edit driver" : "Add driver"}
-              </h2>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  saveDriver();
-                }}
-              >
-                <Input
-                  name="name"
-                  label="Name"
-                  defaultValue={editingDriver?.user_name ?? ""}
-                  disabled
-                  className="mb-3"
-                />
-                <Input
-                  name="email"
-                  label="Email"
-                  defaultValue={editingDriver?.user_email ?? ""}
-                  disabled
-                  className="mb-3"
-                />
-                <Input
-                  name="home_address"
-                  label="Home address"
-                  defaultValue={editingDriver?.home_address ?? ""}
-                  required
-                  className="mb-3"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <Input
-                    name="home_lat"
-                    type="number"
-                    step="any"
-                    label="Latitude"
-                    defaultValue={editingDriver?.home_lat != null ? String(editingDriver.home_lat) : ""}
-                  />
-                  <Input
-                    name="home_lng"
-                    type="number"
-                    step="any"
-                    label="Longitude"
-                    defaultValue={editingDriver?.home_lng != null ? String(editingDriver.home_lng) : ""}
-                  />
-                </div>
-                <Input
-                  name="onboarding_status"
-                  label="Onboarding status"
-                  defaultValue={editingDriver?.onboarding_status ?? "pending"}
-                  className="mb-4"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <Input
-                    name="vehicle_make"
-                    label="Make"
-                    defaultValue={editingDriver?.vehicle_make ?? ""}
-                  />
-                  <Input
-                    name="vehicle_model"
-                    label="Model"
-                    defaultValue={editingDriver?.vehicle_model ?? ""}
-                  />
-                  <Input
-                    name="vehicle_year"
-                    type="number"
-                    step="any"
-                    label="Year"
-                    defaultValue={editingDriver?.vehicle_year != null ? String(editingDriver.vehicle_year) : ""}
-                  />
-                  <Input
-                    name="vehicle_color"
-                    label="Color"
-                    defaultValue={editingDriver?.vehicle_color ?? ""}
-                  />
-                  <Input
-                    name="vehicle_plate"
-                    label="Plate"
-                    defaultValue={editingDriver?.vehicle_plate ?? ""}
-                  />
-                  <Input
-                    name="seats"
-                    type="number"
-                    step="1"
-                    label="Seats"
-                    defaultValue={editingDriver?.seats != null ? String(editingDriver.seats) : ""}
-                  />
-                  <Input
-                    name="license_number"
-                    label="License number"
-                    defaultValue={editingDriver?.license_number ?? ""}
-                  />
-                  <Input
-                    name="license_expiry"
-                    type="date"
-                    label="License expiry"
-                    defaultValue={editingDriver?.license_expiry ?? ""}
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Button type="submit" className="flex-1">
-                    {editingDriver?.id ? "Update" : "Create"}
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={closeModal}
-                    className="flex-1"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </form>
-            </div>
-          </div>
+        {modalOpen && editingDriver && (
+          <DriverModal
+            key={editingDriver.id || "new"}
+            driver={editingDriver}
+            onClose={closeModal}
+            onSave={saveDriver}
+          />
         )}
       </Card>
+    </div>
+  );
+}
+
+function DriverModal({
+  driver,
+  onClose,
+  onSave,
+}: {
+  driver: DriverRow;
+  onClose: () => void;
+  onSave: (payload: Record<string, unknown>) => Promise<void>;
+}) {
+  const home = useAddressLookup({
+    address: driver.home_address,
+    lat: driver.home_lat,
+    lng: driver.home_lng,
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+
+    if (!home.address.trim()) {
+      setError("Home address is required.");
+      setSaving(false);
+      return;
+    }
+    const coordinates = await home.resolve();
+    if (!coordinates) {
+      setError("Could not find coordinates for the home address. Check it and try again.");
+      setSaving(false);
+      return;
+    }
+
+    const raw = Object.fromEntries(new FormData(e.currentTarget).entries());
+    try {
+      await onSave({
+        home_address: home.address.trim(),
+        home_lat: coordinates.lat,
+        home_lng: coordinates.lng,
+        onboarding_status: String(raw.onboarding_status ?? "pending"),
+        vehicle_make: String(raw.vehicle_make ?? ""),
+        vehicle_model: String(raw.vehicle_model ?? ""),
+        vehicle_year: raw.vehicle_year ? Number(raw.vehicle_year) : null,
+        vehicle_color: String(raw.vehicle_color ?? ""),
+        vehicle_plate: String(raw.vehicle_plate ?? ""),
+        seats: raw.seats ? Number(raw.seats) : null,
+        license_number: String(raw.license_number ?? ""),
+        license_expiry: String(raw.license_expiry ?? ""),
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Save failed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 bg-black/50 backdrop-blur z-50 flex items-center justify-center">
+      <div className="bg-card rounded-xl p-6 w-full max-w-md max-transform scale-100">
+        <h2 className="text-xl font-semibold mb-4">
+          {driver.id ? "Edit driver" : "Add driver"}
+        </h2>
+        <form onSubmit={handleSubmit}>
+          <Input
+            name="name"
+            label="Name"
+            defaultValue={driver.user_name ?? ""}
+            disabled
+            className="mb-3"
+          />
+          <Input
+            name="email"
+            label="Email"
+            defaultValue={driver.user_email ?? ""}
+            disabled
+            className="mb-3"
+          />
+          <HomeAddressAutocomplete
+            address={home.address}
+            lat={home.lat}
+            lng={home.lng}
+            status={home.status}
+            onChange={home.change}
+            onSelect={home.select}
+            onBlur={home.geocodeOnBlur}
+            className="mb-3"
+          />
+          <Input
+            name="onboarding_status"
+            label="Onboarding status"
+            defaultValue={driver.onboarding_status ?? "pending"}
+            className="mb-4"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <Input name="vehicle_make" label="Make" defaultValue={driver.vehicle_make ?? ""} />
+            <Input name="vehicle_model" label="Model" defaultValue={driver.vehicle_model ?? ""} />
+            <Input
+              name="vehicle_year"
+              type="number"
+              step="any"
+              label="Year"
+              defaultValue={driver.vehicle_year != null ? String(driver.vehicle_year) : ""}
+            />
+            <Input name="vehicle_color" label="Color" defaultValue={driver.vehicle_color ?? ""} />
+            <Input name="vehicle_plate" label="Plate" defaultValue={driver.vehicle_plate ?? ""} />
+            <Input
+              name="seats"
+              type="number"
+              step="1"
+              label="Seats"
+              defaultValue={driver.seats != null ? String(driver.seats) : ""}
+            />
+            <Input name="license_number" label="License number" defaultValue={driver.license_number ?? ""} />
+            <Input
+              name="license_expiry"
+              type="date"
+              label="License expiry"
+              defaultValue={driver.license_expiry ? driver.license_expiry.slice(0, 10) : ""}
+            />
+          </div>
+          {error && (
+            <p role="alert" className="text-sm font-medium text-brand-700 mt-2">{error}</p>
+          )}
+          <div className="flex gap-2">
+            <Button type="submit" className="flex-1" loading={saving}>
+              {driver.id ? "Update" : "Create"}
+            </Button>
+            <Button type="button" onClick={onClose} className="flex-1">
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

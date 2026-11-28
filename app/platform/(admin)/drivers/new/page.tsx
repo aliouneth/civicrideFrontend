@@ -1,45 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-
-interface DriverFormValues {
-  home_address: string;
-  home_lat: string;
-  home_lng: string;
-  vehicle_make: string;
-  vehicle_model: string;
-  vehicle_year: string;
-  vehicle_color: string;
-  vehicle_plate: string;
-  seats: string;
-  license_number: string;
-  license_expiry: string;
-  onboarding_status: string;
-  agency_id: number | null;
-}
+import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { useAddressLookup } from "@/lib/address-lookup";
 
 export default function NewDriverPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const [form, setForm] = useState<DriverFormValues>({
-    home_address: "",
-    home_lat: "",
-    home_lng: "",
-    vehicle_make: "",
-    vehicle_model: "",
-    vehicle_year: "",
-    vehicle_color: "",
-    vehicle_plate: "",
-    seats: "1",
-    license_number: "",
-    license_expiry: "",
-    onboarding_status: "pending",
-    agency_id: null,
-  });
+  const [agencyId, setAgencyId] = useState<number | null>(null);
+  const home = useAddressLookup();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [agencies, setAgencies] = useState<Array<{ id: number; name: string; slug: string }>>([]);
@@ -70,24 +43,59 @@ export default function NewDriverPage() {
   useEffect(() => {
     const paramAgency = searchParams.get("agency_id");
     if (paramAgency != null) {
-      setForm((f) => ({ ...f, agency_id: Number(paramAgency) }));
+      setAgencyId(Number(paramAgency));
     }
   }, [searchParams]);
 
-  async function handleSubmit() {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setSaving(true);
     setError(null);
+
+    if (!home.address.trim()) {
+      setError("Home address is required.");
+      setSaving(false);
+      return;
+    }
+    const coordinates = await home.resolve();
+    if (!coordinates) {
+      setError("Could not find coordinates for the home address. Check it and try again.");
+      setSaving(false);
+      return;
+    }
+
+    const raw = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const payload = {
+      home_address: home.address.trim(),
+      home_lat: coordinates.lat,
+      home_lng: coordinates.lng,
+      vehicle_make: String(raw.vehicle_make ?? ""),
+      vehicle_model: String(raw.vehicle_model ?? ""),
+      vehicle_year: raw.vehicle_year ? Number(raw.vehicle_year) : null,
+      vehicle_color: String(raw.vehicle_color ?? ""),
+      vehicle_plate: String(raw.vehicle_plate ?? ""),
+      seats: Number(raw.seats || 1),
+      license_number: String(raw.license_number ?? ""),
+      license_expiry: String(raw.license_expiry ?? ""),
+      onboarding_status: String(raw.onboarding_status ?? "pending"),
+      agency_id: agencyId,
+    };
+
     try {
-      await fetch("/api/drivers", {
+      const res = await fetch("/api/drivers", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-Tenant": "platform" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
-      setError(null);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const message = body.message ?? Object.values(body.errors ?? {}).flat()[0];
+        throw new Error(message ?? "Failed to create driver.");
+      }
       router.push("/platform/drivers");
-    } catch {
-      setError("Failed to create driver. Please try again.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to create driver. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -97,94 +105,48 @@ export default function NewDriverPage() {
     <div className="p-6 max-w-md">
       <h1 className="text-2xl font-bold mb-6">New Driver</h1>
 
-      <form onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit();
-      }}>
-        <Input
-          name="home_address"
-          label="Home address"
-          defaultValue={form.home_address}
-          required
+      <form onSubmit={handleSubmit}>
+        <HomeAddressAutocomplete
+          address={home.address}
+          lat={home.lat}
+          lng={home.lng}
+          status={home.status}
+          onChange={home.change}
+          onSelect={home.select}
+          onBlur={home.geocodeOnBlur}
         />
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            name="home_lat"
-            type="number"
-            step="any"
-            label="Latitude"
-            defaultValue={form.home_lat}
-          />
-          <Input
-            name="home_lng"
-            type="number"
-            step="any"
-            label="Longitude"
-            defaultValue={form.home_lng}
-          />
-        </div>
-        <Input
-          name="vehicle_make"
-          label="Make"
-          defaultValue={form.vehicle_make}
-        />
-        <Input
-          name="vehicle_model"
-          label="Model"
-          defaultValue={form.vehicle_model}
-        />
-        <Input
-          name="vehicle_year"
-          type="number"
-          step="any"
-          label="Year"
-          defaultValue={form.vehicle_year}
-        />
-        <Input
-          name="vehicle_color"
-          label="Color"
-          defaultValue={form.vehicle_color}
-        />
-        <Input
-          name="vehicle_plate"
-          label="Plate"
-          defaultValue={form.vehicle_plate}
-        />
-        <Input
-          name="seats"
-          type="number"
-          step="1"
-          label="Seats"
-          defaultValue={form.seats}
-        />
-        <Input
-          name="license_number"
-          label="License number"
-          defaultValue={form.license_number}
-        />
-        <Input
-          name="license_expiry"
-          type="date"
-          label="License expiry"
-          defaultValue={form.license_expiry}
-        />
-        <Input
-          name="onboarding_status"
-          label="Onboarding status"
-          defaultValue={form.onboarding_status}
-        />
+        <Input name="vehicle_make" label="Make" defaultValue="" />
+        <Input name="vehicle_model" label="Model" defaultValue="" />
+        <Input name="vehicle_year" type="number" step="any" label="Year" defaultValue="" />
+        <Input name="vehicle_color" label="Color" defaultValue="" />
+        <Input name="vehicle_plate" label="Plate" defaultValue="" />
+        <Input name="seats" type="number" step="1" label="Seats" defaultValue="1" />
+        <Input name="license_number" label="License number" defaultValue="" />
+        <Input name="license_expiry" type="date" label="License expiry" defaultValue="" />
+        <Input name="onboarding_status" label="Onboarding status" defaultValue="pending" />
 
         <div className="mt-4">
           <p className="text-sm text-ink-500">Agency</p>
-          <p className="mt-1">
-            Select an agency
-          </p>
+          <select
+            value={agencyId ?? ""}
+            onChange={(e) => {
+              const value = e.target.value;
+              setAgencyId(value ? Number(value) : null);
+            }}
+          >
+            <option value="">Select an agency</option>
+            {agencies.map((a) => (
+              <option key={a.id} value={String(a.id)}>
+                {a.name} {a.slug ? `(${a.slug})` : ""}
+              </option>
+            ))}
+          </select>
         </div>
 
         {loadingAgencies && <p className="text-sm text-ink-500 mt-2">Loading agencies…</p>}
         {error && <p role="alert" className="text-sm font-medium text-brand-700 mt-2">{error}</p>}
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" loading={saving}>
           {saving ? "Creating…" : "Create driver"}
         </Button>
       </form>

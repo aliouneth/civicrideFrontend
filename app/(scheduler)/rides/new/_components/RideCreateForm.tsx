@@ -8,24 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { AddressAutocomplete, type AddressSuggestion } from "@/components/ui/AddressAutocomplete";
-
-/** Provider/network failure: distinct from "no match for this address". */
-class GeocodingUnavailable extends Error {}
-
-async function geocode(address: string): Promise<{ lat: number; lng: number } | null> {
-  if (!address.trim()) return null;
-
-  try {
-    const res = await fetch(`/api/geocode?q=${encodeURIComponent(address)}`);
-    if (res.status === 503) throw new GeocodingUnavailable();
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && typeof data.lat === "number" && typeof data.lng === "number") {
-      return { lat: Number(data.lat), lng: Number(data.lng) };
-    }
-  } catch {}
-  return null;
-}
+import { geocodeAddress as geocode, GeocodingUnavailable } from "@/lib/address-lookup";
 
 export interface RideDefaults {
   passenger_name?: string;

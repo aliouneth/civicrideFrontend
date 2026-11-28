@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { useAddressLookup } from "@/lib/address-lookup";
 
 interface HomeBase {
   home_address: string | null;
@@ -14,9 +15,11 @@ interface HomeBase {
 // Home base drives total ride mileage (home → pickup → drop-off → home).
 export function HomeAddressForm({ initial }: { initial: HomeBase }) {
   const router = useRouter();
-  const [address, setAddress] = useState(initial.home_address ?? "");
-  const [lat, setLat] = useState(initial.home_lat != null ? String(initial.home_lat) : "");
-  const [lng, setLng] = useState(initial.home_lng != null ? String(initial.home_lng) : "");
+  const home = useAddressLookup({
+    address: initial.home_address,
+    lat: initial.home_lat,
+    lng: initial.home_lng,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -25,11 +28,28 @@ export function HomeAddressForm({ initial }: { initial: HomeBase }) {
     setSaving(true);
     setError(null);
     setSaved(false);
+
+    if (!home.address.trim()) {
+      setError("Home address is required.");
+      setSaving(false);
+      return;
+    }
+    const coordinates = await home.resolve();
+    if (!coordinates) {
+      setError("Could not find coordinates for the home address. Check it and try again.");
+      setSaving(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/drivers/me/home", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ home_address: address, home_lat: lat ? Number(lat) : null, home_lng: lng ? Number(lng) : null }),
+        body: JSON.stringify({
+          home_address: home.address.trim(),
+          home_lat: coordinates.lat,
+          home_lng: coordinates.lng,
+        }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -46,17 +66,22 @@ export function HomeAddressForm({ initial }: { initial: HomeBase }) {
 
   return (
     <div className="space-y-3">
-      <Input
-        label="Home address"
-        value={address}
-        onChange={(e) => setAddress(e.target.value)}
-        placeholder="123 Main St, Springfield"
-        required
+      <HomeAddressAutocomplete
+        address={home.address}
+        lat={home.lat}
+        lng={home.lng}
+        status={home.status}
+        onChange={home.change}
+        onSelect={home.select}
+        onBlur={home.geocodeOnBlur}
+        showCoordinates
+        onLatChange={(value) => {
+          home.changeLat(value);
+        }}
+        onLngChange={(value) => {
+          home.changeLng(value);
+        }}
       />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Input label="Latitude" type="number" step="any" value={lat} onChange={(e) => setLat(e.target.value)} />
-        <Input label="Longitude" type="number" step="any" value={lng} onChange={(e) => setLng(e.target.value)} />
-      </div>
       {error && <p role="alert" className="text-sm font-medium text-bad-fg">{error}</p>}
       {saved && <p role="status" className="text-sm font-medium text-brand-700">Home address saved.</p>}
       <Button onClick={save} disabled={saving}>

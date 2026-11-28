@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { useAddressLookup } from "@/lib/address-lookup";
 import type { DriverDetail } from "../../../_components/types";
 
 const STATUS_OPTIONS = [
@@ -19,6 +21,11 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const home = useAddressLookup({
+    address: driver.home_address,
+    lat: driver.home_lat,
+    lng: driver.home_lng,
+  });
 
   const statusOptions = STATUS_OPTIONS.some((o) => o.value === driver.onboarding_status)
     ? STATUS_OPTIONS
@@ -39,12 +46,24 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
       return raw && raw !== "" ? Number(raw) : null;
     };
 
+    if (!home.address.trim()) {
+      setError("Home address is required.");
+      setSaving(false);
+      return;
+    }
+    const homeCoordinates = await home.resolve();
+    if (!homeCoordinates) {
+      setError("Could not find coordinates for the home address. Check it and try again.");
+      setSaving(false);
+      return;
+    }
+
     const body = {
       name: text("name"),
       email: text("email"),
-      home_address: text("home_address"),
-      home_lat: number("home_lat"),
-      home_lng: number("home_lng"),
+      home_address: home.address.trim(),
+      home_lat: homeCoordinates.lat,
+      home_lng: homeCoordinates.lng,
       vehicle_make: text("vehicle_make"),
       vehicle_model: text("vehicle_model"),
       vehicle_year: number("vehicle_year"),
@@ -85,35 +104,16 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
           <Input name="email" label="Email" type="email" defaultValue={driver.user.email} required />
         </div>
 
-        <Input
-          name="home_address"
+        <HomeAddressAutocomplete
+          address={home.address}
+          lat={home.lat}
+          lng={home.lng}
+          status={home.status}
+          onChange={home.change}
+          onSelect={home.select}
+          onBlur={home.geocodeOnBlur}
           label="Home base address"
-          defaultValue={driver.home_address ?? ""}
-          placeholder="e.g. 123 Main St"
-          required
         />
-        <div className="grid grid-cols-2 gap-3">
-          <Input
-            name="home_lat"
-            label="Latitude"
-            type="number"
-            step="any"
-            min={-90}
-            max={90}
-            defaultValue={driver.home_lat != null ? String(driver.home_lat) : ""}
-            className="hidden"
-          />
-          <Input
-            name="home_lng"
-            label="Longitude"
-            type="number"
-            step="any"
-            min={-180}
-            max={180}
-            defaultValue={driver.home_lng != null ? String(driver.home_lng) : ""}
-            className="hidden"
-          />
-        </div>
 
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold">Vehicle</legend>

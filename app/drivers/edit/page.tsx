@@ -5,13 +5,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { useAddressLookup } from "@/lib/address-lookup";
 
 interface DriverFormValues {
   name: string;
   email: string;
-  home_address: string;
-  home_lat: string;
-  home_lng: string;
   vehicle_make: string;
   vehicle_model: string;
   vehicle_year: string;
@@ -26,13 +25,11 @@ interface DriverFormValues {
 export default function EditDriverPage() {
   const { id } = useParams();
   const router = useRouter();
+  const home = useAddressLookup();
 
-  const [form, setForm] = useState<DriverFormValues>({
+  const [form] = useState<DriverFormValues>({
     name: "",
     email: "",
-    home_address: "",
-    home_lat: "",
-    home_lng: "",
     vehicle_make: "",
     vehicle_model: "",
     vehicle_year: "",
@@ -81,28 +78,15 @@ export default function EditDriverPage() {
           defaultValue={form.email}
           required
         />
-        <Input
-          name="home_address"
-          label="Home address"
-          defaultValue={form.home_address}
-          required
+        <HomeAddressAutocomplete
+          address={home.address}
+          lat={home.lat}
+          lng={home.lng}
+          status={home.status}
+          onChange={home.change}
+          onSelect={home.select}
+          onBlur={home.geocodeOnBlur}
         />
-        <div className="grid grid-cols-2 gap-2">
-          <Input
-            name="home_lat"
-            type="number"
-            step="any"
-            label="Latitude"
-            defaultValue={form.home_lat}
-          />
-          <Input
-            name="home_lng"
-            type="number"
-            step="any"
-            label="Longitude"
-            defaultValue={form.home_lng}
-          />
-        </div>
         <Input
           name="vehicle_make"
           label="Make"
@@ -155,7 +139,7 @@ export default function EditDriverPage() {
         />
 
         <div className="mt-4">
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" loading={saving}>
             {saving ? "Updating…" : "Update"}
           </Button>
         </div>
