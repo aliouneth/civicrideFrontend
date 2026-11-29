@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Modal } from "@/components/ui/Modal";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { nextDriverActions, previousDriverAction } from "@/lib/ride-status";
 import { apiFetch } from "@/lib/api";
 
@@ -19,11 +20,13 @@ export function ExecutionControls({
   statusCode,
   canStart = true,
   gpsDistanceMiles = null,
+  returnRide,
 }: {
   rideId: number;
   statusCode: string;
   canStart?: boolean;
   gpsDistanceMiles?: number | null;
+  returnRide?: { id: number; statusLabel: string; when: string } | null;
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState<string | null>(null);
@@ -36,6 +39,7 @@ export function ExecutionControls({
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const [cancelReturnRide, setCancelReturnRide] = useState(false);
   const [cancelReasons, setCancelReasons] = useState<Array<{ value: string; label: string }>>([]);
   const lastPositionSent = useRef<{ lat: number; lng: number; at: number } | null>(null);
   const mileageEdited = useRef(false);
@@ -124,6 +128,7 @@ export function ExecutionControls({
            note: note || undefined,
            incident: incident || undefined,
            reason: extra?.reason,
+           cancel_return_ride: to === "cancelled" && cancelReturnRide ? true : undefined,
            lat: coords.lat,
            lng: coords.lng,
            mileage_claimed: to === "completed" && mileageClaimed ? Number(mileageClaimed) : undefined,
@@ -320,7 +325,7 @@ export function ExecutionControls({
               confirmLabel="Confirm cancellation"
               cancelLabel="Keep ride"
               onConfirm={handleCancelConfirm}
-              onClose={() => { setShowCancelDialog(false); setCancelReason(""); }}
+              onClose={() => { setShowCancelDialog(false); setCancelReason(""); setCancelReturnRide(false); }}
               confirming={saving === "cancelled"}
             >
               <Select
@@ -334,6 +339,19 @@ export function ExecutionControls({
                 <p className="mt-2 text-sm text-ink-500">
                   No predefined reasons available. You can still cancel with a custom reason.
                 </p>
+              )}
+              {returnRide && (
+                <div className="mt-3 rounded-lg border border-line bg-paper p-3">
+                  <Checkbox
+                    id="cancel-return-ride"
+                    checked={cancelReturnRide}
+                    onChange={(e) => setCancelReturnRide(e.target.checked)}
+                    label={`Also cancel return ride #${returnRide.id}`}
+                  />
+                  <p className="ml-6 mt-1 text-xs text-ink-500">
+                    {returnRide.when} · {returnRide.statusLabel} — this return leg is booked with the trip you are cancelling.
+                  </p>
+                </div>
               )}
             </Modal>
           )}

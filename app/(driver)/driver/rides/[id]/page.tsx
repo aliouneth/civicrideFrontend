@@ -66,6 +66,15 @@ export default async function DriverRidePage({ params }: { params: Promise<{ id:
     minute: "2-digit",
   }).format(new Date(ride.scheduled_pickup_at));
 
+  // A split return leg is offered as part of the cancel dialog while it is still active.
+  const returnRide = ride.return_ride && !["completed", "cancelled"].includes(ride.return_ride.status.code)
+    ? {
+        id: ride.return_ride.id,
+        statusLabel: ride.return_ride.status.label,
+        when: formatDateTime(ride.return_ride.scheduled_pickup_at, session.timezone),
+      }
+    : undefined;
+
   return (
     <div>
       <div className="flex items-center gap-3">
@@ -108,7 +117,7 @@ export default async function DriverRidePage({ params }: { params: Promise<{ id:
             <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Distance</dt><dd className="tnum">{ride.total_distance_miles} mi</dd></div>
           )}
         </dl>
-        <ExecutionControls rideId={ride.id} statusCode={ride.status.code} canStart={isScheduledToday(ride.scheduled_pickup_at, session.timezone)} gpsDistanceMiles={ride.gps_distance_miles ?? null} />
+        <ExecutionControls rideId={ride.id} statusCode={ride.status.code} canStart={isScheduledToday(ride.scheduled_pickup_at, session.timezone)} gpsDistanceMiles={ride.gps_distance_miles ?? null} returnRide={returnRide} />
       </Card>
 
 
