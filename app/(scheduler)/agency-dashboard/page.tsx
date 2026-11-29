@@ -13,7 +13,9 @@ export default async function AgencyDashboardPage() {
   let ridesData: any[] = [];
   if (session) {
     const res = await apiFetch<{ groups: { rides: any[] }[] }>("/rides/board?include_completed=1&days=120&past_days=365", session);
-    ridesData = res.groups?.flatMap((g) => g.rides ?? []) ?? [];
+    ridesData = (res.groups?.flatMap((g) => g.rides ?? []) ?? [])
+      // Backend excludes unreviewed submissions; keep the dashboard safe if it ever doesn't.
+      .filter((ride) => ride?.status?.code !== "submitted_by_support_team");
   }
 
   const totalRides = ridesData.length;

@@ -27,6 +27,8 @@ export async function getCurrentUser(): Promise<User | null> {
 }
 
 export function roleHome(role: string): string {
-  // Schedulers manage the board; drivers live in the mobile shell.
-  return role === "driver" ? "/driver" : "/dashboard";
+  // Support staff submit rides for review; drivers live in the mobile shell.
+  if (role === "driver") return "/driver";
+  if (role === "support_team") return "/support-team";
+  return "/dashboard";
 }

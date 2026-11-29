@@ -113,6 +113,18 @@ export async function apiFromBrowser<T>(
 
 export interface Role { name: string }
 export interface Tenant { name: string; slug: string }
+/** Shape of GET /tenant — settings are the typed tenant_setting columns. */
+export interface TenantSettings {
+  allow_driver_self_assignment?: boolean;
+  allow_support_team_ride_submission?: boolean;
+  timezone?: string;
+  currency?: string;
+}
+export interface TenantResponse extends Tenant {
+  settings?: TenantSettings;
+}
+/** Active Support Team user returned by GET /support-team-users. */
+export interface SupportUser { id: number; name: string; email: string }
 export interface DriverProfile {
   id: number;
   onboarding_status: string;
@@ -218,6 +230,10 @@ export interface Ride {
   gps_distance_miles?: number | null;
   /** When the driver attested this trip in their monthly report; null until attested. */
   attested_at?: string | null;
+  /** Support Team users associated with this ride (on detail/submission responses). */
+  support_users?: SupportUser[];
+  /** IDs echoed by ride write endpoints, when supplied by the caller. */
+  support_user_ids?: number[];
 }
 export interface RideEvent {
   id: number; from_status_id: number | null; to_status_id: number;

@@ -10,6 +10,7 @@ const ROLES = [
   { value: "scheduler", label: "Dispatcher" },
   { value: "admin", label: "Admin" },
   { value: "driver", label: "Driver" },
+  { value: "support_team", label: "Support Team" },
 ];
 
 // Create an agency user. The generated one-time password is shown once here so

@@ -11,6 +11,7 @@ const ROLE_LABELS: Record<string, string> = {
   admin: "Admin",
   scheduler: "Dispatcher",
   driver: "Driver",
+  support_team: "Support Team",
 };
 
 export function AgencyUsersList({ users, currentUserId }: { users: User[]; currentUserId: number }) {

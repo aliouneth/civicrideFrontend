@@ -159,10 +159,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       if (mode === "register") {
         router.push("/registration-confirmed");
       } else {
-        const isDriver = body.user.role?.name === "driver";
+        const role = body.user.role?.name;
+        const isDriver = role === "driver";
         const onboardingStatus = body.user.driver_profile?.onboarding_status ?? "applied";
         const isApproved = onboardingStatus === "approved";
-        const defaultPath = isDriver ? (isApproved ? "/driver" : "/driver/account") : "/dashboard";
+        const defaultPath = isDriver
+          ? (isApproved ? "/driver" : "/driver/account")
+          : role === "support_team" ? "/support-team" : "/dashboard";
         router.push(params.get("next") ?? defaultPath);
       }
       router.refresh();

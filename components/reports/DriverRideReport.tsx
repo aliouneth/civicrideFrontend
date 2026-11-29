@@ -275,7 +275,10 @@ export function DriverRideReport({ mode, timeZone }: { mode: "self" | "any"; tim
             </Card>
             <Card><Stat label="Mileage claimed" value={`${report.summary.mileage_claimed_miles ?? report.summary.mileage_claimed ?? 0} mi`} /></Card>
           </div>
-          <RidesTable rides={report.rides} timeZone={timeZone} />
+          <RidesTable
+            rides={report.rides.filter((ride) => ride.status?.code !== "submitted_by_support_team")}
+            timeZone={timeZone}
+          />
 
           {mode === "self" && (
             <div className="mt-6 rounded-xl border border-bad-fg/30 bg-bad-bg p-5">

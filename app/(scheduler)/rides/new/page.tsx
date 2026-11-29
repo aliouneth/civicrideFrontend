@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getSession } from "@/lib/auth";
-import { apiFetch, type Ride } from "@/lib/api";
+import { redirect } from "next/navigation";
+import { getCurrentUser, getSession } from "@/lib/auth";
+import { apiFetch, type Ride, type TenantResponse } from "@/lib/api";
 import { toDatetimeLocal } from "@/lib/format";
 import { RideCreateForm, type RideDefaults } from "./_components/RideCreateForm";
 
@@ -40,6 +41,7 @@ function cloneDefaults(ride: Ride, timeZone: string): RideDefaults {
     return_pickup_at: sourceReturn !== null
       ? toDatetimeLocal(new Date(sourceReturn + delta).toISOString(), timeZone)
       : undefined,
+    support_user_ids: ride.support_users?.map((user) => user.id) ?? [],
   };
 }
 
@@ -48,26 +50,34 @@ export default async function NewRidePage({
 }: {
   searchParams: Promise<{ clone?: string }>;
 }) {
-  const session = await getSession();
+  const [session, user] = await Promise.all([getSession(), getCurrentUser()]);
   if (!session) return null;
 
   const { clone } = await searchParams;
   const sourceId = Number(clone);
   const hasClone = Number.isInteger(sourceId) && sourceId > 0;
 
-  const source = hasClone
-    ? await apiFetch<Ride>(`/rides/${sourceId}`, session).catch(() => null)
-    : null;
+  const [source, tenant] = await Promise.all([
+    hasClone ? apiFetch<Ride>(`/rides/${sourceId}`, session).catch(() => null) : Promise.resolve(null),
+    apiFetch<TenantResponse>("/tenant", session).catch(() => null),
+  ]);
+
+  const isSupport = user?.role.name === "support_team";
+  const allowSubmission = tenant?.settings?.allow_support_team_ride_submission === true;
+  if (isSupport && !allowSubmission) redirect("/support-team");
+  const submission = isSupport && allowSubmission;
 
   const defaults = source ? cloneDefaults(source, session.timezone) : undefined;
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-2xl font-bold">New ride request</h1>
+      <h1 className="text-2xl font-bold">{submission ? "Submit a ride for review" : "New ride request"}</h1>
       <p className="mt-1 text-sm text-ink-500">
-        {source
-          ? "Review the copied details, adjust anything that changed, then create."
-          : "Creates a pending ride and jumps straight to driver assignment."}
+        {submission
+          ? "Dispatch reviews submissions before assigning a driver."
+          : source
+            ? "Review the copied details, adjust anything that changed, then create."
+            : "Creates a pending ride and jumps straight to driver assignment."}
       </p>
 
       {source && (
@@ -81,7 +91,7 @@ export default async function NewRidePage({
       )}
 
       <div className="mt-6 rounded-xl border border-line bg-card p-6">
-        <RideCreateForm defaults={defaults} />
+        <RideCreateForm defaults={defaults} submission={submission} />
       </div>
     </div>
   );

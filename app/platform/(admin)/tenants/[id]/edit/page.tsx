@@ -66,6 +66,7 @@ export default function EditAgencyPage() {
       timezone: form.get("timezone") || undefined,
       currency: form.get("currency") || undefined,
       allow_driver_self_assignment: form.get("allow_driver_self_assignment") === "on",
+      allow_support_team_ride_submission: form.get("allow_support_team_ride_submission") === "on",
       supervisor: {
         name: supervisorName,
         email: supervisorEmail,
@@ -198,6 +199,11 @@ export default function EditAgencyPage() {
               name="allow_driver_self_assignment"
               label="Allow drivers to self-assign available rides"
               defaultChecked={tenant?.settings?.allow_driver_self_assignment === true}
+            />
+            <Checkbox
+              name="allow_support_team_ride_submission"
+              label="Allow Support Team to create rides?"
+              defaultChecked={tenant?.settings?.allow_support_team_ride_submission === true}
             />
           </div>
         </section>

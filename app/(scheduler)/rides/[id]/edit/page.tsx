@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Edit ride" };
 
 /** Mirrors UpdateRideRequest::EDITABLE_STATUSES — checked here too so a locked
  *  ride sends the dispatcher back to the detail page instead of a dead form. */
-const EDITABLE = ["pending", "assigned"];
+const EDITABLE = ["pending", "assigned", "submitted_by_support_team"];
 
 export default async function EditRidePage({
   params,
@@ -47,6 +47,7 @@ export default async function EditRidePage({
     return_pickup_at: ride.return_pickup_at ? toDatetimeLocal(ride.return_pickup_at, session.timezone) : undefined,
     return_ride_id: ride.return_ride_id,
     outbound_ride_id: ride.outbound_ride?.id ?? null,
+    support_user_ids: ride.support_users?.map((user) => user.id) ?? [],
   };
 
   return (

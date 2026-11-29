@@ -14,6 +14,11 @@ export const RIDE_STATUS_META: Record<string, StatusMeta> = {
   transporting:  { label: "Transporting",  classes: "bg-aboard-bg text-aboard-fg border-aboard-fg/25", dot: "bg-aboard-fg" },
   at_destination: { label: "At destination", classes: "bg-ok-bg text-ok-fg border-ok-fg/25", dot: "bg-ok-fg" },
   completed: { label: "Completed", classes: "bg-ok-bg text-ok-fg border-ok-fg/25", dot: "bg-ok-fg" },
+  submitted_by_support_team: {
+    label: "Submitted by Support Team",
+    classes: "bg-brand-50 text-brand-800 border-brand-600/25",
+    dot: "bg-brand-600",
+  },
   cancelled: { label: "Cancelled", classes: "bg-bad-bg text-bad-fg border-bad-fg/25", dot: "bg-bad-fg" },
 };
 

@@ -78,7 +78,9 @@ export function AttestedRidesClient({ timeZone }: { timeZone: string }) {
         const res = await fetch(`/api/drivers/attestations?${params}`);
         if (!res.ok) throw new Error("Could not load attested rides.");
         const body = await res.json();
-        setRows(body.data ?? []);
+        setRows((body.data ?? []).filter(
+          (row: AttestationRow) => row.ride?.status?.code !== "submitted_by_support_team",
+        ));
       } catch (e) {
         setError(e instanceof Error ? e.message : "Failed to load.");
       } finally {

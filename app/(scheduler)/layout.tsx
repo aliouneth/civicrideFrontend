@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, getSession } from "@/lib/auth";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, type TenantResponse } from "@/lib/api";
 import { NavLinks, type NavLink } from "@/components/ui/NavLinks";
 import { Logo } from "@/components/ui/Logo";
 import { LogoutButton } from "@/components/ui/LogoutButton";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 
 // Scheduler shell: navy brand rail on desktop, white tab bar on mobile.
-// Drivers are sent to /driver.
+// Drivers are sent to /driver; Support Team gets a minimal submission shell.
 const LINKS: NavLink[] = [
   { href: "/agency-dashboard", label: "Agency Dashboard" },
   { href: "/dashboard", label: " Dispatch Board" },
@@ -17,26 +17,43 @@ const LINKS: NavLink[] = [
   { href: "/reports", label: "Reports" },
   { href: "/attested-rides", label: "Attested Rides" },
 ];
+const DISPATCH_ROLES = ["supervisor", "admin", "scheduler"];
+const MANAGEMENT_ROLES = ["supervisor", "admin"];
 
 export default async function SchedulerLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role.name === "driver") redirect("/driver");
 
-  // Fetch tenant name for display
+  // Tenant name for display plus the gate on Support Team ride creation.
   const session = await getSession();
   let tenantName = "";
+  let allowSupportSubmission = false;
   if (session) {
     try {
-      const tenantRes = await apiFetch<{ name: string }>("/tenant", session);
+      const tenantRes = await apiFetch<TenantResponse>("/tenant", session);
       tenantName = tenantRes.name ?? "";
+      allowSupportSubmission = tenantRes.settings?.allow_support_team_ride_submission === true;
     } catch {}
   }
 
-  // Team is a management surface for the roles that can manage users.
-  const links: NavLink[] = ["supervisor", "admin"].includes(user.role.name)
-    ? [...LINKS, { href: "/team", label: "Team" }]
-    : LINKS;
+  const role = user.role.name;
+  let links: NavLink[];
+  if (role === "support_team") {
+    links = [{ href: "/support-team", label: "My Rides" }];
+    if (allowSupportSubmission) links.push({ href: "/rides/new", label: "New ride" });
+  } else {
+    links = [...LINKS];
+    if (DISPATCH_ROLES.includes(role)) {
+      links.push({ href: "/support-team-submissions", label: "Support Team Submissions" });
+    }
+    // Team and Settings are management surfaces for supervisors/admins.
+    if (MANAGEMENT_ROLES.includes(role)) {
+      links.push({ href: "/team", label: "Team" });
+      links.push({ href: "/settings", label: "Settings" });
+    }
+  }
+  const homeHref = links[0]?.href ?? "/dashboard";
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -54,7 +71,7 @@ export default async function SchedulerLayout({ children }: { children: React.Re
       </header>
 
       <aside className="bg-brand-gradient hidden w-64 shrink-0 flex-col p-4 lg:flex print:hidden">
-        <Link href="/dashboard" className="flex items-center gap-3 rounded-xl px-2 py-1">
+        <Link href={homeHref} className="flex items-center gap-3 rounded-xl px-2 py-1">
           <Logo variant="mark" height={40} plated priority />
           <span className="text-lg font-bold tracking-tight text-white">CivicRide</span>
           {tenantName && (

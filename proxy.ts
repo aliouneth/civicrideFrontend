@@ -18,7 +18,9 @@ export function proxy(request: NextRequest) {
   const isAppRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/rides")
     || pathname.startsWith("/drivers") || pathname.startsWith("/reports")
     || pathname.startsWith("/driver") || pathname.startsWith("/platform/dashboard")
-    || pathname.startsWith("/agency-dashboard") || pathname.startsWith("/team");
+    || pathname.startsWith("/agency-dashboard") || pathname.startsWith("/team")
+    || pathname.startsWith("/support-team") || pathname.startsWith("/support-team-submissions")
+    || pathname.startsWith("/settings");
 
   if (isAppRoute && !token) {
     const loginPath = pathname.startsWith("/platform") ? "/platform/login" : "/login";

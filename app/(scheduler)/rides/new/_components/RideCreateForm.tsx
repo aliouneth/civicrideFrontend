@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { AddressAutocomplete, type AddressSuggestion } from "@/components/ui/AddressAutocomplete";
+import { SupportUsersPicker } from "@/components/rides/SupportUsersPicker";
 import { geocodeAddress as geocode, GeocodingUnavailable } from "@/lib/address-lookup";
 
 export interface RideDefaults {
@@ -31,6 +32,7 @@ export interface RideDefaults {
   return_ride_id?: number | null;
   /** Set when editing a ride that is itself a return leg (of this outbound). */
   outbound_ride_id?: number | null;
+  support_user_ids?: number[];
 }
 
 const FREQUENCIES = [
@@ -43,10 +45,13 @@ export function RideCreateForm({
   defaults,
   mode = "create",
   rideId,
+  submission = false,
 }: {
   defaults?: RideDefaults;
   mode?: "create" | "edit";
   rideId?: number;
+  /** Support submission: destination is optional and dispatch reviews before assignment. */
+  submission?: boolean;
 }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
@@ -56,6 +61,7 @@ export function RideCreateForm({
   const [bound, setBound] = useState<"count" | "until">("count");
   const [tripType, setTripType] = useState<"one_way" | "roundtrip">(defaults?.trip_type ?? "one_way");
   const [splitMode, setSplitMode] = useState<"one" | "split">("one");
+  const [supportUserIds, setSupportUserIds] = useState<number[]>(defaults?.support_user_ids ?? []);
   const [createdPair, setCreatedPair] = useState<{ outbound: number; ret: number; returnAt: string } | null>(null);
   const geoTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const geoSequence = useRef<Record<string, number>>({});
@@ -164,15 +170,24 @@ export function RideCreateForm({
 
       return geocode(address).catch(() => null);
     };
+    const hasDropoff = String(raw.dropoff_address ?? "").trim().length > 0;
+    // A submission may omit the destination entirely; dispatch fills it in
+    // before accepting. Pickup always needs geocoded coordinates.
+    const skipDropoff = submission && !hasDropoff;
     const [pickupCoordinates, dropoffCoordinates] = await Promise.all([
       coordinatesFor("pickup", String(raw.pickup_address ?? ""), raw.pickup_lat, raw.pickup_lng),
-      coordinatesFor("dropoff", String(raw.dropoff_address ?? ""), raw.dropoff_lat, raw.dropoff_lng),
+      skipDropoff ? Promise.resolve(null) : coordinatesFor("dropoff", String(raw.dropoff_address ?? ""), raw.dropoff_lat, raw.dropoff_lng),
     ]);
     const pickupLat = pickupCoordinates?.lat ?? Number(raw.pickup_lat);
     const pickupLng = pickupCoordinates?.lng ?? Number(raw.pickup_lng);
-    const dropoffLat = dropoffCoordinates?.lat ?? Number(raw.dropoff_lat);
-    const dropoffLng = dropoffCoordinates?.lng ?? Number(raw.dropoff_lng);
-    if (![pickupLat, pickupLng, dropoffLat, dropoffLng].every(Number.isFinite)) {
+    const dropoffLat = skipDropoff ? null : (dropoffCoordinates?.lat ?? Number(raw.dropoff_lat));
+    const dropoffLng = skipDropoff ? null : (dropoffCoordinates?.lng ?? Number(raw.dropoff_lng));
+    const requiredCoordinates = [
+      pickupLat, pickupLng,
+      ...(dropoffLat === null ? [] : [dropoffLat]),
+      ...(dropoffLng === null ? [] : [dropoffLng]),
+    ];
+    if (!requiredCoordinates.every(Number.isFinite)) {
       setSaving(false);
       setFormError("We could not find coordinates for an address. Check it and try again — if the lookup service is unavailable, retry in a moment.");
       return;
@@ -185,8 +200,10 @@ export function RideCreateForm({
         wheelchair: raw.wheelchair === "on", child_seat: raw.child_seat === "on",
       },
       pickup_address: raw.pickup_address, pickup_lat: pickupLat, pickup_lng: pickupLng,
-      dropoff_address: raw.dropoff_address, dropoff_lat: dropoffLat, dropoff_lng: dropoffLng,
+      dropoff_address: skipDropoff ? null : raw.dropoff_address,
+      dropoff_lat: dropoffLat, dropoff_lng: dropoffLng,
       scheduled_pickup_at: raw.scheduled_pickup_at, notes: raw.notes || null,
+      support_user_ids: supportUserIds,
     };
 
     // Only send the bound the dispatcher actually chose, so the API never sees
@@ -236,6 +253,12 @@ export function RideCreateForm({
         } else setFormError(body.message ?? (editing ? "Could not save the ride." : "Could not create the ride."));
         return;
       }
+      // Submissions are never assigned from this form — dispatch reviews them first.
+      if (submission) {
+        router.push("/support-team");
+        router.refresh();
+        return;
+      }
       // A split roundtrip books two rides that each need a driver: stay on the
       // page with links to both assignment flows instead of picking one.
       if (!editing && body.return_ride) {
@@ -261,6 +284,17 @@ export function RideCreateForm({
 
   return (
     <form action={submit} className="grid gap-4 md:grid-cols-2" noValidate>
+      {submission && (
+        <div role="note" className="rounded-xl border border-brand-200 bg-brand-50 p-4 md:col-span-2">
+          <p className="text-sm font-semibold text-brand-800">
+            Dispatch will review this ride before it is visible on the board.
+          </p>
+          <p className="mt-1 text-sm text-ink-500">
+            Add the passenger, pickup address and pickup time you have. You can leave the drop-off
+            and return details for dispatch to complete.
+          </p>
+        </div>
+      )}
       {createdPair && (
         <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 p-4 md:col-span-2">
           <p className="text-sm font-semibold text-brand-800">
@@ -307,25 +341,29 @@ export function RideCreateForm({
       <Input name="pickup_lng" type="number" step="any" label="Pickup longitude" error={err("pickup_lng")}
         value={formValues.pickup_lng ?? ""} onChange={(e) => handleChange("pickup_lng", e.target.value)}
         className="hidden" required />
-      <AddressAutocomplete name="dropoff_address" label="Drop-off address" error={err("dropoff_address")}
+      <AddressAutocomplete name="dropoff_address" label={submission ? "Drop-off address (optional)" : "Drop-off address"} error={err("dropoff_address")}
         value={formValues.dropoff_address ?? ""}
         onChange={(value) => handleAddressChange("dropoff", value)}
         onSelect={(suggestion) => handleAddressSelect("dropoff", suggestion)}
         onBlur={(value) => triggerGeocode("dropoff", value)}
-        className="md:col-span-2" required />
+        className="md:col-span-2" required={!submission} />
       {geoStatus.dropoff && <p className="-mt-3 text-xs text-ink-500 md:col-span-2" role="status">{geoStatus.dropoff}</p>}
       <Input name="dropoff_lat" type="number" step="any" label="Drop-off latitude" error={err("dropoff_lat")}
         value={formValues.dropoff_lat ?? ""} onChange={(e) => handleChange("dropoff_lat", e.target.value)}
-        className="hidden" required />
+        className="hidden" required={!submission} />
       <Input name="dropoff_lng" type="number" step="any" label="Drop-off longitude" error={err("dropoff_lng")}
         value={formValues.dropoff_lng ?? ""} onChange={(e) => handleChange("dropoff_lng", e.target.value)}
-        className="hidden" required />
+        className="hidden" required={!submission} />
       <Input name="destination_phone" type="tel" label="Destination phone (optional)" error={err("passenger_destination_phone")}
         value={formValues.destination_phone ?? ""} onChange={(e) => handleChange("destination_phone", e.target.value)}
         hint="Who to call on arrival, e.g. the clinic front desk." />
       <Textarea name="notes" label="Notes for the driver (optional)" error={err("notes")}
         value={formValues.notes ?? ""} onChange={(e) => handleChange("notes", e.target.value)}
         className="md:col-span-2" />
+      <SupportUsersPicker value={supportUserIds} onChange={setSupportUserIds} />
+      {err("support_user_ids") && (
+        <p role="alert" className="text-sm font-medium text-bad-fg md:col-span-2">{err("support_user_ids")}</p>
+      )}
       <label className="flex min-h-[44px] items-center gap-2 text-sm font-semibold">
         <input type="checkbox" name="wheelchair"
           checked={formValues.wheelchair ?? false}
@@ -367,7 +405,7 @@ export function RideCreateForm({
                 error={err("return_pickup_at")}
                 min={typeof formValues.scheduled_pickup_at === "string" ? formValues.scheduled_pickup_at : undefined}
                 value={formValues.return_pickup_at ?? ""} onChange={(e) => handleChange("return_pickup_at", e.target.value)}
-                hint="Agency local time. Must be after the outbound pickup." required />
+                hint="Agency local time. Must be after the outbound pickup." required={!submission} />
               {mode === "create" && (
                 <div>
                   <span className="mb-1 block text-sm font-semibold">Return handling</span>
