@@ -23,6 +23,8 @@ const MANAGEMENT_ROLES = ["supervisor", "admin"];
 export default async function SchedulerLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  // Temporary/force-reset passwords unlock only at the change-password page.
+  if (user.must_change_password) redirect("/password/change");
   // Platform admins have a separate console; the agency rail is not theirs.
   if (user.is_platform_admin) redirect("/platform/dashboard");
   if (user.role.name === "driver") redirect("/driver");
@@ -55,6 +57,7 @@ export default async function SchedulerLayout({ children }: { children: React.Re
       links.push({ href: "/settings", label: "Settings" });
     }
   }
+  links.push({ href: "/password/change", label: "Change password" });
   const homeHref = links[0]?.href ?? "/dashboard";
 
   return (

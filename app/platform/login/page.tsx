@@ -32,7 +32,9 @@ export default function PlatformAdminLoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: body.token, tenant: "platform" }),
       });
-      window.location.href = "/platform/dashboard";
+      window.location.href = body.must_change_password === true
+        ? "/password/change"
+        : "/platform/dashboard";
     } catch {
       setFormError("Network error — check your connection and retry.");
     } finally {

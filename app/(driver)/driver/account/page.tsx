@@ -26,14 +26,22 @@ export default async function AccountPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 gap-2">
         <h1 className="text-2xl font-bold">Account</h1>
-        <Link
-          href="/driver/account/edit"
-          className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors"
-        >
-          Edit My Info
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/password/change"
+            className="px-4 py-2 rounded-lg border border-line bg-card text-sm font-semibold text-ink transition-colors hover:bg-paper"
+          >
+            Change password
+          </Link>
+          <Link
+            href="/driver/account/edit"
+            className="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition-colors"
+          >
+            Edit My Info
+          </Link>
+        </div>
       </div>
       <Card className="mt-4">
         <dl className="space-y-2 text-sm">

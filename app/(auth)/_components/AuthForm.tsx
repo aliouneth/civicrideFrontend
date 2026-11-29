@@ -156,6 +156,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token: body.token, tenant: tenantForSession }),
       });
+      // A temporary or force-reset password must be replaced before the app
+      // shell loads — every other API call is locked with 423 until then.
+      if (body.must_change_password === true) {
+        router.push("/password/change");
+        router.refresh();
+        return;
+      }
       if (mode === "register") {
         router.push("/registration-confirmed");
       } else {
