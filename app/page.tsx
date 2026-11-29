@@ -24,9 +24,10 @@ export const dynamic = "force-dynamic";
 export default async function Home() {
   const user = await getCurrentUser();
 
-  // Redirect authenticated users to their dashboard
+  // Redirect authenticated users to their own workspace. Platform admins go
+  // to the platform console, not the agency dispatch board.
   if (user) {
-    redirect(roleHome(user.role.name));
+    redirect(roleHome(user));
   }
 
   // Show marketing page for non-authenticated users

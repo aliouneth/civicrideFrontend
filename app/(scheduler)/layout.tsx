@@ -23,6 +23,8 @@ const MANAGEMENT_ROLES = ["supervisor", "admin"];
 export default async function SchedulerLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  // Platform admins have a separate console; the agency rail is not theirs.
+  if (user.is_platform_admin) redirect("/platform/dashboard");
   if (user.role.name === "driver") redirect("/driver");
 
   // Tenant name for display plus the gate on Support Team ride creation.

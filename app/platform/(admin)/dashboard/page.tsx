@@ -26,7 +26,7 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Agency Dashboard</h1>
+      <h1 className="text-2xl font-bold">Platform Dashboard</h1>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <Card><p className="text-sm text-ink-500">Agencies</p><p className="text-3xl font-bold">{list.length}</p></Card>
         <Card><p className="text-sm text-ink-500">Active</p><p className="text-3xl font-bold">{active}</p></Card>

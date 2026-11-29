@@ -134,7 +134,7 @@ export interface DriverProfile {
 }
 export interface User {
   id: number; name: string; email: string; phone?: string | null;
-  role: Role; is_active: boolean;
+  role: Role; is_active: boolean; is_platform_admin?: boolean;
   tenant?: Tenant | null;
   driver_profile?: DriverProfile | null;
 }

@@ -160,13 +160,18 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         router.push("/registration-confirmed");
       } else {
         const role = body.user.role?.name;
+        const isPlatformAdmin = body.user.is_platform_admin === true;
         const isDriver = role === "driver";
         const onboardingStatus = body.user.driver_profile?.onboarding_status ?? "applied";
         const isApproved = onboardingStatus === "approved";
-        const defaultPath = isDriver
-          ? (isApproved ? "/driver" : "/driver/account")
-          : role === "support_team" ? "/support-team" : "/dashboard";
-        router.push(params.get("next") ?? defaultPath);
+        const defaultPath = isPlatformAdmin
+          ? "/platform/dashboard"
+          : isDriver
+            ? (isApproved ? "/driver" : "/driver/account")
+            : role === "support_team" ? "/support-team" : "/dashboard";
+        // A platform admin must never be sent into an agency workspace, even
+        // if a stale "next" parameter points at one.
+        router.push(isPlatformAdmin ? defaultPath : (params.get("next") ?? defaultPath));
       }
       router.refresh();
     } catch {

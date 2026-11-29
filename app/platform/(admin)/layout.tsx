@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, roleHome } from "@/lib/auth";
 import { NavLinks, type NavLink } from "@/components/ui/NavLinks";
 import { Logo } from "@/components/ui/Logo";
 import { LogoutButton } from "@/components/ui/LogoutButton";
@@ -15,6 +15,8 @@ const LINKS: NavLink[] = [
 export default async function PlatformAdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/platform/login");
+  // Keep agency roles out of the platform rail even if they guess a URL.
+  if (!user.is_platform_admin) redirect(roleHome(user));
 
   return (
     <div className="min-h-dvh lg:flex">

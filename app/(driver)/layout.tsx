@@ -10,6 +10,7 @@ import { DriverApprovalProvider } from "./_components/RequireApproved";
 export default async function DriverLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (user.is_platform_admin) redirect("/platform/dashboard");
   if (user.role.name !== "driver") redirect("/dashboard");
 
   const onboardingStatus = user.driver_profile?.onboarding_status ?? "applied";

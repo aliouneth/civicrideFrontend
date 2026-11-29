@@ -26,8 +26,13 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-export function roleHome(role: string): string {
+export function roleHome(user: Pick<User, "role" | "is_platform_admin">): string {
+  // Platform admins never belong to an agency workspace, even though their
+  // role record is attached to one for permission inheritance.
+  if (user.is_platform_admin) return "/platform/dashboard";
+
   // Support staff submit rides for review; drivers live in the mobile shell.
+  const role = user.role.name;
   if (role === "driver") return "/driver";
   if (role === "support_team") return "/support-team";
   return "/dashboard";
