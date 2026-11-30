@@ -90,6 +90,7 @@ export default function SupportTeamSubmissionsPage() {
       setReason("");
       setDetails("");
       await load();
+      router.refresh();
     } catch (e) {
       setActionError(e instanceof Error ? e.message : "Could not review this submission.");
     } finally {

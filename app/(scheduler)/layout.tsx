@@ -30,18 +30,25 @@ export default async function SchedulerLayout({ children }: { children: React.Re
   if (user.role.name === "driver") redirect("/driver");
 
   // Tenant name for display plus the gate on Support Team ride creation.
+  const role = user.role.name;
   const session = await getSession();
   let tenantName = "";
   let allowSupportSubmission = false;
+  let supportSubmissionCount = 0;
   if (session) {
     try {
       const tenantRes = await apiFetch<TenantResponse>("/tenant", session);
       tenantName = tenantRes.name ?? "";
       allowSupportSubmission = tenantRes.settings?.allow_support_team_ride_submission === true;
     } catch {}
+    if (DISPATCH_ROLES.includes(role)) {
+      try {
+        const count = await apiFetch<{ count: number }>("/rides/support-submissions/count", session);
+        supportSubmissionCount = count.count;
+      } catch {}
+    }
   }
 
-  const role = user.role.name;
   let links: NavLink[];
   if (role === "support_team") {
     links = [{ href: "/support-team", label: "My Rides" }];
@@ -49,7 +56,11 @@ export default async function SchedulerLayout({ children }: { children: React.Re
   } else {
     links = [...LINKS];
     if (DISPATCH_ROLES.includes(role)) {
-      links.push({ href: "/support-team-submissions", label: "Support Team Submissions" });
+      links.push({
+        href: "/support-team-submissions",
+        label: "Support Team Submissions",
+        badge: supportSubmissionCount,
+      });
     }
     // Team and Settings are management surfaces for supervisors/admins.
     if (MANAGEMENT_ROLES.includes(role)) {
