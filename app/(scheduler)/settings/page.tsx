@@ -14,6 +14,7 @@ export default function AgencySettingsPage() {
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [allowSubmission, setAllowSubmission] = useState(false);
+  const [allowSelfAssignment, setAllowSelfAssignment] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,6 +34,7 @@ export default function AgencySettingsPage() {
         }
         setAllowed(true);
         setAllowSubmission(tenant.settings?.allow_support_team_ride_submission === true);
+        setAllowSelfAssignment(tenant.settings?.allow_driver_self_assignment === true);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Could not load agency settings.");
       } finally {
@@ -49,7 +51,10 @@ export default function AgencySettingsPage() {
     try {
       await apiFromBrowser<TenantResponse>("/tenant/settings", {
         method: "PATCH",
-        body: JSON.stringify({ allow_support_team_ride_submission: allowSubmission }),
+        body: JSON.stringify({
+          allow_support_team_ride_submission: allowSubmission,
+          allow_driver_self_assignment: allowSelfAssignment,
+        }),
       });
       setSaved(true);
     } catch (e) {
@@ -68,10 +73,25 @@ export default function AgencySettingsPage() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-2xl font-bold">Agency settings</h1>
       <p className="mt-1 text-sm text-ink-500">
-        Control how agency staff can submit rides for dispatch review.
+        Control how drivers and agency staff can interact with the dispatch workflow.
       </p>
 
       <Card className="mt-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">Drivers</h2>
+        <div className="mt-4">
+          <Checkbox
+            name="allow_driver_self_assignment"
+            label="Allow drivers to self-assign available rides?"
+            checked={allowSelfAssignment}
+            onChange={(e) => { setAllowSelfAssignment(e.target.checked); setSaved(false); }}
+          />
+          <p className="mt-2 text-sm text-ink-500">
+            When enabled, approved drivers can claim unassigned rides from the available-rides list.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">Support Team</h2>
         <div className="mt-4">
           <Checkbox
@@ -84,14 +104,14 @@ export default function AgencySettingsPage() {
             When enabled, Support Team users can submit rides that dispatch reviews before assignment.
           </p>
         </div>
-
-        {saved && <p role="status" className="mt-4 text-sm font-medium text-ok-fg">Settings saved.</p>}
-        {error && <p role="alert" className="mt-4 text-sm font-medium text-bad-fg">{error}</p>}
-
-        <div className="mt-6">
-          <Button onClick={() => void save()} loading={saving} variant="accent">Save settings</Button>
-        </div>
       </Card>
+
+      {saved && <p role="status" className="mt-4 text-sm font-medium text-ok-fg">Settings saved.</p>}
+      {error && <p role="alert" className="mt-4 text-sm font-medium text-bad-fg">{error}</p>}
+
+      <div className="mt-6">
+        <Button onClick={() => void save()} loading={saving} variant="accent">Save settings</Button>
+      </div>
     </div>
   );
 }
