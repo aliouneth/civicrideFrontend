@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/team", request.url));
   }
 
-  const isAppRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/rides")
+  const isAppRoute = pathname.startsWith("/active-rides") || pathname.startsWith("/dashboard") || pathname.startsWith("/rides")
     || pathname.startsWith("/drivers") || pathname.startsWith("/reports")
     || pathname.startsWith("/driver") || pathname.startsWith("/platform/dashboard")
     || pathname.startsWith("/agency-dashboard") || pathname.startsWith("/team")

@@ -34,7 +34,7 @@ export function LiveDriverLocations() {
   }, []);
 
   return (
-    <section className="mt-5 rounded-xl border border-line bg-card p-4" aria-live="polite">
+    <section className="rounded-xl border border-line bg-card p-4" aria-live="polite">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">Drivers on active rides</h2>
         <span className="text-xs text-ink-500">Refreshes every 15 seconds · live trip status</span>

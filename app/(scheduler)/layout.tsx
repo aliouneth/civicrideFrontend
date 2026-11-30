@@ -12,6 +12,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 const LINKS: NavLink[] = [
   { href: "/agency-dashboard", label: "Agency Dashboard" },
   { href: "/dashboard", label: " Dispatch Board" },
+  { href: "/active-rides", label: "Active Rides" },
   { href: "/rides/new", label: "New ride" },
   { href: "/drivers", label: "Drivers" },
   { href: "/reports", label: "Reports" },
