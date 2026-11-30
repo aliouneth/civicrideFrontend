@@ -93,7 +93,7 @@ export default async function SchedulerLayout({ children }: { children: React.Re
           <NavLinks links={links} />
         </nav>
 
-        <div className="mt-auto px-2 pt-6">
+        <div className="mt-2 px-2">
           <LogoutButton variant="onBrand" className="w-full" />
         </div>
       </aside>

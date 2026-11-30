@@ -41,7 +41,7 @@ export default async function PlatformAdminLayout({ children }: { children: Reac
         <nav aria-label="Platform" className="mt-4 space-y-1">
           <NavLinks links={LINKS} />
         </nav>
-        <div className="mt-auto px-2 pt-6">
+        <div className="mt-2 px-2">
           <LogoutButton variant="onBrand" className="w-full" />
         </div>
       </aside>
