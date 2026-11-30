@@ -509,7 +509,7 @@ export function RideCreateForm({
       {formError && <p role="alert" className="text-sm font-medium text-bad-fg md:col-span-2">{formError}</p>}
       <div className="md:col-span-2">
         <Button type="submit" loading={saving} variant="accent" className="w-full md:w-auto">
-          {mode === "edit" ? "Save changes" : "Create ride"}
+          {mode === "edit" ? "Save changes" : submission ? "Submit ride" : "Create ride"}
         </Button>
       </div>
     </form>

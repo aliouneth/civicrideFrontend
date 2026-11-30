@@ -45,7 +45,7 @@ export default async function SchedulerLayout({ children }: { children: React.Re
   let links: NavLink[];
   if (role === "support_team") {
     links = [{ href: "/support-team", label: "My Rides" }];
-    if (allowSupportSubmission) links.push({ href: "/rides/new", label: "New ride" });
+    if (allowSupportSubmission) links.push({ href: "/rides/new", label: "Submit a Ride" });
   } else {
     links = [...LINKS];
     if (DISPATCH_ROLES.includes(role)) {

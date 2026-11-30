@@ -33,10 +33,19 @@ export default async function SupportTeamPage() {
           <h1 className="text-2xl font-bold">My Rides</h1>
           <p className="mt-1 text-sm text-ink-500">Rides you submitted for dispatch review.</p>
         </div>
-        {canCreate && (
+        {canCreate ? (
           <Link href="/rides/new">
-            <Button variant="accent">New ride</Button>
+            <Button variant="accent">Submit a Ride</Button>
           </Link>
+        ) : (
+          <div className="flex flex-col items-start gap-1">
+            <Button variant="ghost" disabled aria-describedby="ride-submission-disabled">
+              Submit a Ride
+            </Button>
+            <p id="ride-submission-disabled" className="text-xs text-ink-500">
+              Submission is off. Ask a supervisor or admin to enable it in Agency settings.
+            </p>
+          </div>
         )}
       </div>
 
@@ -45,7 +54,7 @@ export default async function SupportTeamPage() {
           <EmptyState
             title="No rides yet"
             body="Rides you submit will appear here while dispatch reviews them."
-            {...(canCreate ? { actionHref: "/rides/new", actionLabel: "New ride" } : {})}
+            {...(canCreate ? { actionHref: "/rides/new", actionLabel: "Submit a Ride" } : {})}
           />
         </div>
       ) : (
