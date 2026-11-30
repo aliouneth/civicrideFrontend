@@ -126,6 +126,10 @@ async function DriverDashboardContent({
         <span>Completed rides</span>
         <span aria-hidden="true" className="text-ink-500">▸</span>
       </Link>
+
+      <p className="mt-6 pb-4 text-center text-sm font-medium text-white">
+        Thank you so much for volunteering! You make a difference in many lives!
+      </p>
     </div>
   );
 }
