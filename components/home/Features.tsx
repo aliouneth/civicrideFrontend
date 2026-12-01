@@ -8,7 +8,7 @@ const rideFeatures = [
     description:
       "Book one-time or recurring rides, capture pickup and drop-off details, and build daily schedules around volunteer availability and passenger needs.",
     image: "/images/what-we-do/scheduling.jpg",
-    alt: "A scheduler planning rides on a laptop",
+    alt: "A county scheduler planning the day at a desk",
   },
   {
     label: "Rides",
@@ -16,7 +16,7 @@ const rideFeatures = [
     description:
       "Track each request through assignment, pickup, transport, and completion, with clear status updates for passengers, drivers, and support teams.",
     image: "/images/what-we-do/rides.jpg",
-    alt: "A volunteer driver helping a passenger with a walker beside a car",
+    alt: "A volunteer driver helping an older passenger with a walker beside a car",
   },
   {
     label: "Mapping",
@@ -32,7 +32,7 @@ const rideFeatures = [
     description:
       "Connect schedulers, dispatchers, drivers, and support staff with role-based access, notifications, review queues, and a complete ride history.",
     image: "/images/what-we-do/team-collaboration.jpg",
-    alt: "A county transportation team reviewing routes on a large map",
+    alt: "A county transportation team planning together around a laptop",
   },
 ];
 
@@ -78,7 +78,7 @@ export function Features() {
             <div className="relative h-64 sm:h-80 lg:h-auto lg:min-h-[22rem]">
               <Image
                 src="/images/what-we-do/dispatch.jpg"
-                alt="A county transportation dispatcher coordinating rides at a computer"
+                alt="A county dispatch team coordinating rides at computers with headsets"
                 fill
                 sizes="(min-width: 1024px) 55vw, 100vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
