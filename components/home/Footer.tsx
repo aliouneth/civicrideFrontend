@@ -41,8 +41,8 @@ export function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <p className="text-ink-300 text-base leading-relaxed max-w-xs mb-6">
-              With you along the way. Building smarter, cleaner, more equitable transit
-              for every community.
+              With you along the way. Building smarter, cleaner, more efficient Transportation
+              Scheduling, Dispatch and Drive system for Counties with Volunteer Driving Programs.
             </p>
             <div className="flex flex-col items-start gap-2">
               <a
