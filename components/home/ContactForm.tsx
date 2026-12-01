@@ -181,7 +181,7 @@ export function ContactForm() {
                   name="email"
                   type="email"
                   label="Email Address"
-                  placeholder="jane@transitagency.gov"
+                  placeholder="jane@county.gov"
                   value={formData.email}
                   onChange={handleChange}
                   error={errors.email}

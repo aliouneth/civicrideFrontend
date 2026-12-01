@@ -1,89 +1,137 @@
-"use client";
-
+import Image from "next/image";
 import { Card } from "@/components/ui/Card";
 
-const features = [
+const rideFeatures = [
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-    ),
-    art: <RoutingArt />,
-    title: "AI-Driven Routing",
+    label: "Scheduling",
+    title: "Plan the day around people, not paperwork",
     description:
-      "Machine learning algorithms analyze historical ridership, traffic patterns, and real-time conditions to generate optimal routes that adapt to changing demand throughout the day.",
-    gradient: "from-brand-500 to-brand-600",
+      "Book one-time or recurring rides, capture pickup and drop-off details, and build daily schedules around volunteer availability and passenger needs.",
+    image: "/images/what-we-do/scheduling.jpg",
+    alt: "A scheduler planning rides on a laptop",
   },
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-      </svg>
-    ),
-    art: <SchedulingArt />,
-    title: "Demand-Responsive Scheduling",
+    label: "Rides",
+    title: "Keep every ride moving from request to drop-off",
     description:
-      "Real-time demand signals from mobile apps, fixed stops, and partner APIs feed dynamic scheduling engines that right-size vehicle deployment minute-by-minute.",
-    gradient: "from-accent-500 to-accent-600",
+      "Track each request through assignment, pickup, transport, and completion, with clear status updates for passengers, drivers, and support teams.",
+    image: "/images/what-we-do/rides.jpg",
+    alt: "A volunteer driver helping a passenger with a walker beside a car",
   },
   {
-    icon: (
-      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M12 6a6 6 0 110 12 6 6 0 010-12z" />
-      </svg>
-    ),
-    art: <CarbonArt />,
-    title: "Carbon Footprint Reduction",
+    label: "Mapping",
+    title: "Give drivers routes that make sense",
     description:
-      "Electrification planning tools, route consolidation, and occupancy optimization cut emissions per passenger-mile while maintaining service quality.",
-    gradient: "from-ok-fg to-emerald-600",
+      "Map addresses, calculate mileage, and show volunteer drivers the route context they need—so time and county resources go further.",
+    image: "/images/what-we-do/mapping.png",
+    alt: "A route map showing a pickup and drop-off connected by a highlighted drive",
+  },
+  {
+    label: "Teamwork",
+    title: "Bring the whole team into one shared system",
+    description:
+      "Connect schedulers, dispatchers, drivers, and support staff with role-based access, notifications, review queues, and a complete ride history.",
+    image: "/images/what-we-do/team-collaboration.jpg",
+    alt: "A county transportation team reviewing routes on a large map",
+  },
+];
+
+const capabilities = [
+  {
+    title: "Ride intake",
+    description: "Take requests from staff and support teams, with dispatch review built in.",
+  },
+  {
+    title: "Volunteer driver management",
+    description: "Keep profiles, availability, assignments, and ride history together.",
+  },
+  {
+    title: "Live status updates",
+    description: "Keep passengers, drivers, and staff informed from assignment to completion.",
+  },
+  {
+    title: "Reporting & oversight",
+    description: "Give counties and funders the visibility they need to measure impact.",
   },
 ];
 
 export function Features() {
   return (
-    <section id="features" className="py-20 lg:py-28 bg-paper">
+    <section id="features" className="bg-paper py-20 lg:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
-        <div className="mx-auto max-w-3xl text-center mb-16">
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 mb-4">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
             What We Do
           </span>
           <h2 className="text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
-            Efficiency, Intelligence, Sustainability — Built In
+            Built for counties with volunteer driving programs
           </h2>
           <p className="mt-4 text-lg text-ink-500">
-            Three pillars that transform how transit agencies plan, operate, and measure success.
+            CivicRide is a transportation scheduling, dispatch, and drive system for counties
+            with volunteer driving programs—connecting ride intake, assignment, mapping, and
+            driver coordination in one place.
           </p>
         </div>
 
-        {/* Feature cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {features.map((feature, index) => (
-            <article
-              key={index}
-              className="group relative flex flex-col overflow-hidden rounded-xl border border-line bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-            >
-              {/* Gradient top border */}
-              <div
-                className="absolute top-0 left-0 right-0 z-10 h-1"
-                style={{ background: `linear-gradient(90deg, ${feature.gradient.split(" to ")[0]}, ${feature.gradient.split(" to ")[1]})` }}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
+          <article className="group relative overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-shadow duration-300 hover:shadow-xl md:col-span-2 lg:col-span-6 lg:grid lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="relative h-64 sm:h-80 lg:h-auto lg:min-h-[22rem]">
+              <Image
+                src="/images/what-we-do/dispatch.jpg"
+                alt="A county transportation dispatcher coordinating rides at a computer"
+                fill
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-900/60 via-brand-900/10 to-transparent" />
+              <span className="absolute left-5 top-5 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 shadow-sm">
+                Dispatch
+              </span>
+            </div>
+            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-600">
+                Run the day
+              </p>
+              <h3 className="mt-2 text-2xl font-bold tracking-tight text-ink-900 sm:text-3xl">
+                Dispatch every ride with confidence
+              </h3>
+              <p className="mt-3 leading-relaxed text-ink-500">
+                See every ride request, volunteer driver, and status on one live board. Assign
+                the right driver, adjust when plans change, and keep the day moving without
+                spreadsheets or phone tag.
+              </p>
+              <ul className="mt-6 flex flex-wrap gap-2" aria-label="Dispatch capabilities">
+                {["Live ride board", "Volunteer driver assignment", "Route and mileage visibility"].map((item) => (
+                  <li
+                    key={item}
+                    className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink-500"
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
 
-              {/* Illustration */}
-              <div className="h-44 shrink-0 overflow-hidden">{feature.art}</div>
-
-              <div className="relative flex flex-1 flex-col p-6 pt-9">
-                {/* Icon badge overlapping the illustration */}
-                <div
-                  className="absolute -top-7 left-6 inline-flex h-14 w-14 items-center justify-center rounded-xl text-white shadow-md ring-4 ring-card"
-                  style={{ background: `linear-gradient(135deg, ${feature.gradient})` }}
-                  aria-hidden="true"
-                >
-                  {feature.icon}
-                </div>
-
+          {rideFeatures.map((feature) => (
+            <article
+              key={feature.title}
+              className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:col-span-1 lg:col-span-3"
+            >
+              <div className="relative h-48 overflow-hidden sm:h-52">
+                <Image
+                  src={feature.image}
+                  alt={feature.alt}
+                  fill
+                  sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink-900/35 via-transparent to-transparent" />
+                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-brand-700 shadow-sm">
+                  {feature.label}
+                </span>
+              </div>
+              <div className="flex flex-1 flex-col p-6">
                 <h3 className="text-xl font-bold text-ink-900">{feature.title}</h3>
                 <p className="mt-3 leading-relaxed text-ink-500">{feature.description}</p>
               </div>
@@ -91,116 +139,28 @@ export function Features() {
           ))}
         </div>
 
-        {/* Additional features list */}
         <div className="mt-16">
-          <h3 className="text-center text-sm font-semibold uppercase tracking-wide text-ink-500 mb-8">
-            More Capabilities
+          <h3 className="mb-8 text-center text-sm font-semibold uppercase tracking-wide text-ink-500">
+            Built around the whole ride
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: "📊", title: "Real-Time Analytics Dashboard", desc: "Live KPIs, heatmaps, and predictive alerts for dispatchers." },
-              { icon: "🔗", title: "Open API & Integrations", desc: "REST/GraphQL APIs, GTFS-Realtime, Trapeze, Ecolane, and more." },
-              { icon: "🚌", title: "Mixed-Fleet Optimization", desc: "Unified scheduling for different needs." },
-              { icon: "🛡️", title: "Enterprise Security", desc: "SOC 2, HIPAA-ready, SSO/SCIM, and role-based access control." },
-            ].map((item, i) => (
-              <Card key={i} className="p-6 text-center hover:shadow-md transition-shadow">
-                <div className="text-4xl mb-3">{item.icon}</div>
-                <h4 className="font-semibold text-ink-900 mb-2">{item.title}</h4>
-                <p className="text-sm text-ink-500">{item.desc}</p>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {capabilities.map((item) => (
+              <Card key={item.title} className="p-6">
+                <span
+                  className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700"
+                  aria-hidden="true"
+                >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12l4 4L19 6" />
+                  </svg>
+                </span>
+                <h4 className="mb-2 font-semibold text-ink-900">{item.title}</h4>
+                <p className="text-sm text-ink-500">{item.description}</p>
               </Card>
             ))}
           </div>
         </div>
       </div>
     </section>
-  );
-}
-
-/** Routing map: connected stops with a live vehicle on the network. */
-function RoutingArt() {
-  return (
-    <svg viewBox="0 0 400 176" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="176" className="fill-brand-50" />
-      <rect x="28" y="22" width="84" height="50" rx="10" className="fill-white/70" />
-      <rect x="258" y="116" width="112" height="44" rx="10" className="fill-white/70" />
-      <rect x="136" y="16" width="54" height="32" rx="8" className="fill-white/50" />
-      <path
-        d="M44 136 C 100 136, 96 64, 168 64 S 268 112, 356 44"
-        fill="none"
-        className="stroke-brand-500"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeDasharray="0.5 13"
-      />
-      <circle cx="44" cy="136" r="8" className="fill-white stroke-brand-600" strokeWidth="3.5" />
-      <circle cx="168" cy="64" r="8" className="fill-white stroke-brand-600" strokeWidth="3.5" />
-      <circle cx="356" cy="44" r="8" className="fill-white stroke-brand-600" strokeWidth="3.5" />
-      <circle cx="262" cy="94" r="15" className="fill-brand-600" />
-      <circle cx="262" cy="94" r="5.5" className="fill-white" />
-    </svg>
-  );
-}
-
-/** Scheduling board: demand bars, a clock, and a dispatched vehicle. */
-function SchedulingArt() {
-  return (
-    <svg viewBox="0 0 400 176" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="176" className="fill-accent-50" />
-      <rect x="36" y="28" width="218" height="118" rx="12" className="fill-white/80" />
-      <rect x="60" y="96" width="22" height="34" rx="5" className="fill-accent-300" />
-      <rect x="94" y="74" width="22" height="56" rx="5" className="fill-accent-400" />
-      <rect x="128" y="88" width="22" height="42" rx="5" className="fill-accent-300" />
-      <rect x="162" y="54" width="22" height="76" rx="5" className="fill-accent-500" />
-      <rect x="196" y="66" width="22" height="64" rx="5" className="fill-accent-400" />
-      <path d="M52 134h190" className="stroke-line" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="318" cy="62" r="34" className="fill-white/80 stroke-accent-300" strokeWidth="6" />
-      <path
-        d="M318 44v19l13 8"
-        fill="none"
-        className="stroke-accent-600"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="286" y="114" width="78" height="36" rx="9" className="fill-accent-600" />
-      <rect x="296" y="124" width="19" height="12" rx="3" className="fill-white/80" />
-      <rect x="321" y="124" width="19" height="12" rx="3" className="fill-white/80" />
-      <circle cx="303" cy="151" r="6" className="fill-ink-900" />
-      <circle cx="347" cy="151" r="6" className="fill-ink-900" />
-    </svg>
-  );
-}
-
-/** Emissions: a leaf paired with a falling CO2 indicator. */
-function CarbonArt() {
-  return (
-    <svg viewBox="0 0 400 176" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="176" className="fill-ok-bg" />
-      <path
-        d="M168 142 C 112 118 112 66 190 36 C 234 18 292 26 292 26 C 290 86 258 134 168 142 Z"
-        className="fill-ok-fg"
-        fillOpacity="0.9"
-      />
-      <path
-        d="M178 130 C 204 102 234 74 274 52"
-        fill="none"
-        className="stroke-white"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path d="M168 142 L148 162" fill="none" className="stroke-ok-fg" strokeWidth="5" strokeLinecap="round" />
-      <circle cx="316" cy="112" r="36" className="fill-white" />
-      <text x="316" y="98" textAnchor="middle" className="fill-ok-fg" fontSize="15" fontWeight="700">
-        CO₂
-      </text>
-      <path
-        d="M316 106v30m0 0l-11-11m11 11l11-11"
-        fill="none"
-        className="stroke-ok-fg"
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

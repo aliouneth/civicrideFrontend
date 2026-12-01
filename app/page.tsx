@@ -7,13 +7,13 @@ import { ContactForm } from "@/components/home/ContactForm";
 import { Footer } from "@/components/home/Footer";
 
 export const metadata = {
-    title: "CivicRide — Smarter Rides. With You Along the Way.",
+    title: "CivicRide — Scheduling, Dispatch and Drive for County Volunteer Programs",
   description:
-    "AI-powered routing, real-time analytics, and seamless multi-modal scheduling for modern transit agencies. Start your free trial today.",
+    "Transportation scheduling, dispatch, and drive system for counties with volunteer driving programs. Coordinate ride requests, volunteer drivers, routes, and reporting in one place.",
   openGraph: {
-  title: "CivicRide — Smarter Rides. With You Along the Way.",
+    title: "CivicRide — Scheduling, Dispatch and Drive for County Volunteer Programs",
     description:
-      "AI-powered routing, real-time analytics, and seamless multi-modal scheduling for modern transit agencies.",
+      "Transportation scheduling, dispatch, and drive system for counties with volunteer driving programs. Coordinate ride requests, volunteer drivers, routes, and reporting in one place.",
     type: "website",
   },
 };

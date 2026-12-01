@@ -12,7 +12,7 @@ export function Hero() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-600 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-600" />
             </span>
-            <span>Our goal is to serve multiple agencies nationwide</span>
+            <span>Built for counties with volunteer driving programs</span>
           </div>
 
           {/* Headline */}
@@ -22,8 +22,9 @@ export function Hero() {
 
           {/* Subheadline */}
           <p className="mt-6 text-lg text-ink-500 max-w-2xl mx-auto sm:text-xl">
-            AI-powered routing, real-time analytics, and seamless multi-modal scheduling —
-            making rides planning and management more efficient, reliable, and sustainable for every community.
+            CivicRide brings ride intake, scheduling, dispatch, mapping, and driver coordination
+            together for counties with volunteer driving programs—so every ride is easier to plan,
+            assign, track, and complete.
           </p>
 
           {/* CTAs */}
