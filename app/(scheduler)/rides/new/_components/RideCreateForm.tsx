@@ -60,9 +60,8 @@ export function RideCreateForm({
   const [recurring, setRecurring] = useState(false);
   const [bound, setBound] = useState<"count" | "until">("count");
   const [tripType, setTripType] = useState<"one_way" | "roundtrip">(defaults?.trip_type ?? "one_way");
-  const [splitMode, setSplitMode] = useState<"one" | "split">("one");
   const [supportUserIds, setSupportUserIds] = useState<number[]>(defaults?.support_user_ids ?? []);
-  const [createdPair, setCreatedPair] = useState<{ outbound: number; ret: number; returnAt: string } | null>(null);
+  const [createdPair, setCreatedPair] = useState<{ outbound: number; ret: number; returnAt: string; seriesSize?: number } | null>(null);
   const geoTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const geoSequence = useRef<Record<string, number>>({});
   const resolvedAddresses = useRef<Record<string, string>>({
@@ -226,10 +225,6 @@ export function RideCreateForm({
       payload.trip_type = tripType;
       if (tripType === "roundtrip") {
         payload.return_pickup_at = raw.return_pickup_at || null;
-        // Splitting happens once, at booking time — afterwards the two rides
-        // are edited (and their times kept in sync) individually.
-        // (Repeats keep their own return each, so a series is never split.)
-        if (mode === "create" && splitMode === "split" && !recurring) payload.split_return = true;
       }
     }
 
@@ -259,13 +254,14 @@ export function RideCreateForm({
         router.refresh();
         return;
       }
-      // A split roundtrip books two rides that each need a driver: stay on the
-      // page with links to both assignment flows instead of picking one.
+      // A roundtrip books two rides that each need a driver: stay on the page
+      // with links to both assignment flows instead of picking one.
       if (!editing && body.return_ride) {
         setCreatedPair({
           outbound: body.id,
           ret: body.return_ride.id,
           returnAt: String(raw.return_pickup_at ?? "").replace("T", " "),
+          seriesSize: body.series_size,
         });
         router.refresh();
         return;
@@ -298,11 +294,13 @@ export function RideCreateForm({
       {createdPair && (
         <div role="status" className="rounded-xl border border-brand-200 bg-brand-50 p-4 md:col-span-2">
           <p className="text-sm font-semibold text-brand-800">
-            Round trip booked: outbound ride #{createdPair.outbound} plus return ride #{createdPair.ret}
+            {createdPair.seriesSize && createdPair.seriesSize > 1
+              ? `Series booked: ${createdPair.seriesSize} outbound rides, each with a linked return. First pair: outbound #${createdPair.outbound} + return #${createdPair.ret}`
+              : `Round trip booked: outbound ride #${createdPair.outbound} plus return ride #${createdPair.ret}`}
             {createdPair.returnAt ? ` (back at ${createdPair.returnAt})` : ""}.
           </p>
           <p className="mt-1 text-sm text-ink-500">
-            Assigning the outbound also books the same driver for the return leg. You can still change the return separately.
+            Assigning an outbound also books the same driver for its return leg. You can still change the return separately.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link href={`/rides/${createdPair.outbound}/assign`}>
@@ -377,9 +375,9 @@ export function RideCreateForm({
           className="h-5 w-5 accent-brand-600" /> Child seat needed
       </label>
 
-      {/* Trip type sits above recurrence: a roundtrip needs a return time, and at
-          booking time the dispatcher chooses one ride or a split pair. Hidden
-          for a return leg — its trip is steered from the outbound ride. */}
+      {/* Trip type sits above recurrence: a roundtrip needs a return time and is
+          booked as a linked pair. Hidden for a return leg — its trip is steered
+          from the outbound ride. */}
       {!(mode === "edit" && isReturnLeg) && (
         <div className="md:col-span-2">
           <span className="mb-1 block text-sm font-semibold">Trip type</span>
@@ -406,29 +404,11 @@ export function RideCreateForm({
                 min={typeof formValues.scheduled_pickup_at === "string" ? formValues.scheduled_pickup_at : undefined}
                 value={formValues.return_pickup_at ?? ""} onChange={(e) => handleChange("return_pickup_at", e.target.value)}
                 hint="Agency local time. Must be after the outbound pickup." required={!submission} />
-              {mode === "create" && (
-                <div>
-                  <span className="mb-1 block text-sm font-semibold">Return handling</span>
-                  <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Return handling">
-                    <label className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${splitMode === "one" ? "border-brand-600 bg-brand-50 text-brand-800" : "border-line bg-card text-ink-500"}`}>
-                      <input type="radio" checked={splitMode === "one"}
-                        onChange={() => setSplitMode("one")} className="h-4 w-4 accent-brand-600" /> Keep as one ride
-                    </label>
-                    <label className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${splitMode === "split" ? "border-brand-600 bg-brand-50 text-brand-800" : "border-line bg-card text-ink-500"}`}>
-                      <input type="radio" checked={splitMode === "split"} disabled={recurring}
-                        onChange={() => setSplitMode("split")} className="h-4 w-4 accent-brand-600" /> Split: create return trip
-                    </label>
-                  </div>
-                  <p className="mt-1 text-sm text-ink-500">
-                    {recurring
-                      ? "A repeating roundtrip cannot be split — each repeat keeps its own return time on the one ride."
-                      : splitMode === "one"
-                        ? "One ride covers both directions; the driver runs out and back under it."
-                        : "Books a second ride with the route swapped, picked up at the return time. Each leg is assigned and executed separately."}
-                  </p>
-                  {err("split_return") && <p className="mt-1 text-sm font-medium text-bad-fg">{err("split_return")}</p>}
-                </div>
-              )}
+              <p className="text-sm text-ink-500">
+                A roundtrip books two linked rides: the outbound and a return with the route swapped,
+                picked up at the return time. Each leg is assigned and executed separately.
+                {recurring && " Every ride in the series gets its own return."}
+              </p>
               {mode === "edit" && hasReturnRide && (
                 <p className="text-sm text-ink-500">
                   Changing the return time moves return trip #{defaults?.return_ride_id} with it.
