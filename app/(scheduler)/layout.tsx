@@ -116,7 +116,7 @@ export default async function SchedulerLayout({ children }: { children: React.Re
         </div>
       </aside>
 
-      <main className="flex-1 p-4 lg:p-6">{children}</main>
+      <main className="flex-1 p-4 lg:p-6 print:p-0">{children}</main>
     </div>
   );
 }

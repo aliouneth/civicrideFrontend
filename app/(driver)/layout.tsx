@@ -34,8 +34,8 @@ export default async function DriverLayout({ children }: { children: React.React
 
   return (
     <DriverApprovalProvider isApproved={isApproved}>
-      <div className="mx-auto min-h-dvh max-w-lg bg-transparent pb-24">
-        <header className="bg-brand-gradient px-4 pt-3 pb-2">
+      <div className="mx-auto min-h-dvh max-w-lg bg-transparent pb-24 print:max-w-none print:p-0">
+        <header className="bg-brand-gradient px-4 pt-3 pb-2 print:hidden">
           <div className="flex items-start justify-between gap-3">
             <Link href="/driver" className="flex items-center gap-2 pt-1">
               <Logo variant="mark" height={72} plated priority />
@@ -74,9 +74,9 @@ export default async function DriverLayout({ children }: { children: React.React
           )}
         </header>
 
-        <main className="p-4">{children}</main>
+        <main className="p-4 print:p-0">{children}</main>
 
-        <nav aria-label="Driver" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card">
+        <nav aria-label="Driver" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card print:hidden">
           <TabBar tabs={tabs} />
         </nav>
       </div>
