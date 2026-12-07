@@ -7,11 +7,7 @@ export function Hero() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 text-[1.75rem] font-medium text-brand-700 mb-6">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-600 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-600" />
-            </span>
+          <div className="inline-flex items-center rounded-full bg-brand-50 px-4 py-2 text-[1.75rem] font-medium text-brand-700 mb-6">
             <span>Built to ease the burden of transportation coordination</span>
           </div>
 
