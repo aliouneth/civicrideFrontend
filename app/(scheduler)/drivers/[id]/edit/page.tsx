@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, type CursorPage, type TenantResponse, type Vehicle } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { DriverEditForm } from "./_components/DriverEditForm";
@@ -22,16 +22,28 @@ export default async function EditDriverPage({
 
   let driver: DriverDetail | null = null;
   let error: string | null = null;
+  let agencyOwnsFleet = false;
+  let vehicles: Vehicle[] = [];
   if (session) {
     try {
-      driver = await apiFetch<DriverDetail>(`/drivers/${id}`, session);
+      const [loadedDriver, tenant] = await Promise.all([
+        apiFetch<DriverDetail>(`/drivers/${id}`, session),
+        apiFetch<TenantResponse>("/tenant", session).catch(() => null),
+      ]);
+      driver = loadedDriver;
+      agencyOwnsFleet = tenant?.settings?.agency_owns_fleet === true;
+
+      if (agencyOwnsFleet) {
+        const page = await apiFetch<CursorPage<Vehicle>>("/vehicles", session).catch(() => null);
+        vehicles = page?.data ?? [];
+      }
     } catch (e) {
       error = e instanceof Error ? e.message : "Could not load driver.";
     }
   }
 
   return (
-    <div className="mx-auto max-w-2xl p-6">
+    <div>
       <Link
         href="/drivers"
         className="text-sm font-semibold text-brand-700 hover:underline"
@@ -60,7 +72,7 @@ export default async function EditDriverPage({
         </Card>
       ) : (
         <>
-          <DriverEditForm driver={driver} />
+          <DriverEditForm driver={driver} agencyOwnsFleet={agencyOwnsFleet} vehicles={vehicles} />
           <Card className="mt-6 p-6">
             <h2 className="text-lg font-semibold">Documents</h2>
             <p className="mt-1 text-sm text-ink-500">

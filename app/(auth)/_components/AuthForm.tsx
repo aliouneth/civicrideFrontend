@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import { VehicleMakeModelFields } from "@/components/ui/VehicleMakeModelFields";
 
 declare global {
   interface Window {
@@ -35,7 +36,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
   const [agencySlug, setAgencySlug] = useState<string>("");
-  const [agencies, setAgencies] = useState<{ id: number; name: string; slug: string }[]>([]);
+  const [agencies, setAgencies] = useState<{ id: number; name: string; slug: string; agency_owns_fleet?: boolean }[]>([]);
   const [loadingAgencies, setLoadingAgencies] = useState(false);
   const [agenciesError, setAgenciesError] = useState<string | null>(null);
 
@@ -189,6 +190,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   const err = (name: string) => fieldErrors[name]?.[0];
+  const selectedAgency = agencies.find((agency) => agency.slug === agencySlug);
+  const agencyProvidesVehicle = selectedAgency?.agency_owns_fleet === true;
+  const vehicleRequired = !agencyProvidesVehicle;
 
   return (
     <form action={submit} className="space-y-4" noValidate>
@@ -218,12 +222,18 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             autoComplete="off" required />
           <Input name="license_expiry" type="date" label="License expiry" error={err("license_expiry")}
             required />
-          <Input name="vehicle_make" label="Vehicle make" error={err("vehicle_make")} required />
-          <Input name="vehicle_model" label="Vehicle model" error={err("vehicle_model")} required />
+          <VehicleMakeModelFields
+            required={vehicleRequired}
+            makeError={err("vehicle_make")}
+            modelError={err("vehicle_model")}
+            makeLabel="Vehicle make"
+            modelLabel="Vehicle model"
+            makeHint={agencyProvidesVehicle ? "Optional — your agency provides a vehicle." : undefined}
+          />
           <Input name="vehicle_year" type="number" label="Vehicle year" error={err("vehicle_year")}
-            min="1990" max={new Date().getFullYear() + 1} required />
-          <Input name="vehicle_color" label="Vehicle color" error={err("vehicle_color")} required />
-          <Input name="vehicle_plate" label="License plate" error={err("vehicle_plate")} required />
+            min="1990" max={new Date().getFullYear() + 1} required={vehicleRequired} />
+          <Input name="vehicle_color" label="Vehicle color" error={err("vehicle_color")} required={vehicleRequired} />
+          <Input name="vehicle_plate" label="License plate" error={err("vehicle_plate")} required={vehicleRequired} />
           <Input name="email" type="email" label="Work email" error={err("email")}
             autoComplete="email" required />
           <Input name="password" type="password" label="Password" error={err("password")}

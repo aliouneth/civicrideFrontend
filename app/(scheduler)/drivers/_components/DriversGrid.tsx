@@ -35,10 +35,21 @@ function statusLabel(status: string): string {
 }
 
 function vehicleSummary(d: DriverListItem): string {
+  if (d.default_vehicle) {
+    return d.default_vehicle.label?.trim()
+      || [d.default_vehicle.make, d.default_vehicle.model, d.default_vehicle.year].filter(Boolean).join(" ");
+  }
   const parts = [d.vehicle_make, d.vehicle_model, d.vehicle_year]
     .filter(Boolean)
     .join(" ");
   return parts || "—";
+}
+
+function vehicleDetail(d: DriverListItem): string {
+  if (d.default_vehicle) {
+    return [d.default_vehicle.color, d.default_vehicle.plate].filter(Boolean).join(" · ") || "—";
+  }
+  return [d.vehicle_color, d.vehicle_plate].filter(Boolean).join(" · ") || "—";
 }
 
 function homeBase(d: DriverListItem): string | null {
@@ -101,6 +112,12 @@ export function DriversGrid({ drivers }: { drivers: DriverListItem[] }) {
         <p className="mt-1 text-sm text-ink-500">
           Drivers appear here once they&apos;ve registered and applied to your agency.
         </p>
+        <Link
+          href="/drivers/new"
+          className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-brand-700"
+        >
+          Add driver
+        </Link>
       </div>
     );
   }
@@ -163,7 +180,7 @@ export function DriversGrid({ drivers }: { drivers: DriverListItem[] }) {
                   <td className="px-4 py-3">
                     <p className="font-medium text-ink-900">{vehicleSummary(driver)}</p>
                     <p className="text-xs text-ink-500">
-                      {[driver.vehicle_color, driver.vehicle_plate].filter(Boolean).join(" · ") || "—"}
+                      {vehicleDetail(driver)}
                     </p>
                   </td>
                   <td className="px-4 py-3">

@@ -26,7 +26,7 @@ export default async function SeriesDetailPage({
   if (!series) notFound();
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <Link href="/rides/series" className="text-sm font-semibold text-brand-700 hover:underline">
         ← All recurring groups
       </Link>

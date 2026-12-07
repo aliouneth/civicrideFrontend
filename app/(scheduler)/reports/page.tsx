@@ -10,7 +10,7 @@ export default async function ReportsPage() {
   const timeZone = session?.timezone ?? "UTC";
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <h1 className="text-2xl font-bold">Reports</h1>
       <p className="mt-1 text-sm text-ink-500">Daily/weekly/monthly logs, driver performance, tenant metrics.</p>
       <div className="mt-4"><ReportsPanel timeZone={timeZone} /></div>

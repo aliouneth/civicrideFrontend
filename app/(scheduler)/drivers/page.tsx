@@ -34,7 +34,7 @@ export default async function DriversPage({
   }
 
   return (
-    <div className="p-6">
+    <div>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-brand-700">Agency</p>
@@ -43,26 +43,34 @@ export default async function DriversPage({
             {drivers.length} {drivers.length === 1 ? "driver" : "drivers"}
           </p>
         </div>
-        <form action="/drivers" method="get" className="flex w-full max-w-md items-end gap-2">
-          <Input
-            label="Search drivers"
-            name="q"
-            defaultValue={q}
-            placeholder="Search by name…"
-            className="flex-1"
-          />
-          <Button type="submit" variant="ghost">
-            Search
-          </Button>
-          {q && (
-            <Link
-              href="/drivers"
-              className="inline-flex h-[44px] items-center justify-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:underline"
-            >
-              Clear
-            </Link>
-          )}
-        </form>
+        <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
+          <form action="/drivers" method="get" className="flex w-full max-w-md items-end gap-2 sm:w-auto">
+            <Input
+              label="Search drivers"
+              name="q"
+              defaultValue={q}
+              placeholder="Search by name…"
+              className="flex-1"
+            />
+            <Button type="submit" variant="ghost">
+              Search
+            </Button>
+            {q && (
+              <Link
+                href="/drivers"
+                className="inline-flex h-[44px] items-center justify-center rounded-lg px-2 text-sm font-semibold text-brand-700 hover:underline"
+              >
+                Clear
+              </Link>
+            )}
+          </form>
+          <Link
+            href="/drivers/new"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition-colors duration-200 ease-out hover:bg-brand-700"
+          >
+            Add driver
+          </Link>
+        </div>
       </div>
 
       {error && (

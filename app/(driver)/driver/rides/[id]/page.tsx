@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { apiFetch, type Ride, type RideEvent } from "@/lib/api";
+import { apiFetch, type Ride, type RideEvent, vehicleLabel } from "@/lib/api";
 import { formatDateTime, formatMoney, navigationUrl } from "@/lib/format";
 import { Card } from "@/components/ui/Card";
 import { ExecutionControls } from "./_components/ExecutionControls";
@@ -115,6 +115,9 @@ export default async function DriverRidePage({ params }: { params: Promise<{ id:
           <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Dest. phone</dt><dd><a href={`tel:${ride.passenger_info.destination_phone}`} className="tnum underline">{ride.passenger_info.destination_phone}</a></dd></div>
         )}
         {ride.notes && <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Notes</dt><dd>{ride.notes}</dd></div>}
+          {ride.active_assignment?.vehicle && (
+            <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Vehicle</dt><dd>{vehicleLabel(ride.active_assignment.vehicle)}</dd></div>
+          )}
           <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Fare</dt><dd className="tnum">{formatMoney(ride.price_cents)}</dd></div>
           {ride.total_distance_miles != null && (
             <div className="flex gap-2"><dt className="w-16 shrink-0 font-semibold text-ink-500">Distance</dt><dd className="tnum">{ride.total_distance_miles} mi</dd></div>

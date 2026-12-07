@@ -40,7 +40,7 @@ export default async function AssignPage({ params }: { params: Promise<{ id: str
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
+    <div className="grid gap-6 lg:grid-cols-2">
       <div>
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">Ride #{ride.id}</h1>

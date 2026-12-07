@@ -35,14 +35,16 @@ export default async function SchedulerLayout({ children }: { children: React.Re
   const session = await getSession();
   let tenantName = "";
   let allowSupportSubmission = false;
+  let agencyOwnsFleet = false;
   let supportSubmissionCount = 0;
   if (session) {
     try {
       const tenantRes = await apiFetch<TenantResponse>("/tenant", session);
       tenantName = tenantRes.name ?? "";
       allowSupportSubmission = tenantRes.settings?.allow_support_team_ride_submission === true;
+      agencyOwnsFleet = tenantRes.settings?.agency_owns_fleet === true;
     } catch {}
-    if (DISPATCH_ROLES.includes(role)) {
+    if (allowSupportSubmission && DISPATCH_ROLES.includes(role)) {
       try {
         const count = await apiFetch<{ count: number }>("/rides/support-submissions/count", session);
         supportSubmissionCount = count.count;
@@ -56,7 +58,11 @@ export default async function SchedulerLayout({ children }: { children: React.Re
     if (allowSupportSubmission) links.push({ href: "/rides/new", label: "Submit a Ride" });
   } else {
     links = [...LINKS];
-    if (DISPATCH_ROLES.includes(role)) {
+    if (agencyOwnsFleet && DISPATCH_ROLES.includes(role)) {
+      const driversIndex = links.findIndex((l) => l.href === "/drivers");
+      links.splice(driversIndex + 1, 0, { href: "/fleet", label: "Fleet" });
+    }
+    if (allowSupportSubmission && DISPATCH_ROLES.includes(role)) {
       links.push({
         href: "/support-team-submissions",
         label: "Support Team Submissions",

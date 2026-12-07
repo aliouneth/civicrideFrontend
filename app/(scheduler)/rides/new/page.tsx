@@ -70,7 +70,7 @@ export default async function NewRidePage({
   const defaults = source ? cloneDefaults(source, session.timezone) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <h1 className="text-2xl font-bold">{submission ? "Submit a ride for review" : "New ride request"}</h1>
       <p className="mt-1 text-sm text-ink-500">
         {submission

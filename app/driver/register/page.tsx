@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from "react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { VehicleMakeModelFields } from "@/components/ui/VehicleMakeModelFields";
 import { useAddressLookup } from "@/lib/address-lookup";
 
 export default function DriverRegisterPage() {
@@ -109,8 +110,7 @@ export default function DriverRegisterPage() {
           onSelect={home.select}
           onBlur={home.geocodeOnBlur}
         />
-        <Input name="vehicle_make" label="Make" defaultValue="" />
-        <Input name="vehicle_model" label="Model" defaultValue="" />
+        <VehicleMakeModelFields />
         <Input name="vehicle_year" type="number" step="any" label="Year" defaultValue="" />
         <Input name="vehicle_color" label="Color" defaultValue="" />
         <Input name="vehicle_plate" label="Plate" defaultValue="" />

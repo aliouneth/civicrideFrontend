@@ -51,7 +51,7 @@ export default async function EditRidePage({
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <Link href={`/rides/${ride.id}/assign`} className="text-sm font-semibold text-brand-700 hover:underline">
         ← Back to ride #{ride.id}
       </Link>

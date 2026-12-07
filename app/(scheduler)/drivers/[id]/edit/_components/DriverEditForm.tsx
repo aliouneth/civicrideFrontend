@@ -7,8 +7,10 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import { VehicleMakeModelFields } from "@/components/ui/VehicleMakeModelFields";
 import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
 import { useAddressLookup } from "@/lib/address-lookup";
+import { vehicleLabel, type Vehicle } from "@/lib/api";
 import type { DriverDetail } from "../../../_components/types";
 
 const STATUS_OPTIONS = [
@@ -17,15 +19,29 @@ const STATUS_OPTIONS = [
   { value: "suspended", label: "Suspended" },
 ];
 
-export function DriverEditForm({ driver }: { driver: DriverDetail }) {
+export function DriverEditForm({
+  driver,
+  agencyOwnsFleet = false,
+  vehicles = [],
+}: {
+  driver: DriverDetail;
+  agencyOwnsFleet?: boolean;
+  vehicles?: Vehicle[];
+}) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [defaultVehicleId, setDefaultVehicleId] = useState(
+    driver.default_vehicle_id != null ? String(driver.default_vehicle_id) : "",
+  );
+  const initialDefaultVehicleId = driver.default_vehicle_id != null ? String(driver.default_vehicle_id) : "";
   const home = useAddressLookup({
     address: driver.home_address,
     lat: driver.home_lat,
     lng: driver.home_lng,
   });
+
+  const vehicleRequired = !(agencyOwnsFleet && defaultVehicleId !== "");
 
   const statusOptions = STATUS_OPTIONS.some((o) => o.value === driver.onboarding_status)
     ? STATUS_OPTIONS
@@ -69,6 +85,9 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
       vehicle_year: number("vehicle_year"),
       vehicle_color: text("vehicle_color"),
       vehicle_plate: text("vehicle_plate"),
+      ...(defaultVehicleId !== initialDefaultVehicleId
+        ? { default_vehicle_id: defaultVehicleId === "" ? null : Number(defaultVehicleId) }
+        : {}),
       seats: number("seats"),
       license_number: text("license_number"),
       license_expiry: text("license_expiry"),
@@ -117,9 +136,34 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
 
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold">Vehicle</legend>
+          {agencyOwnsFleet && (
+            <div>
+              <Select
+                name="default_vehicle_id"
+                label="Agency fleet vehicle"
+                value={defaultVehicleId}
+                onChange={(e) => setDefaultVehicleId(e.target.value)}
+                options={[
+                  { value: "", label: "Driver's own car (none)" },
+                  ...vehicles.map((vehicle) => ({
+                    value: String(vehicle.id),
+                    label: vehicle.status === "active"
+                      ? vehicleLabel(vehicle)
+                      : `${vehicleLabel(vehicle)} (${vehicle.status})`,
+                  })),
+                ]}
+              />
+              <p className="mt-1 text-sm text-ink-500">
+                Assigning a fleet vehicle makes the personal vehicle fields below optional.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-4 gap-3">
-            <Input name="vehicle_make" label="Make" defaultValue={driver.vehicle_make ?? ""} />
-            <Input name="vehicle_model" label="Model" defaultValue={driver.vehicle_model ?? ""} />
+            <VehicleMakeModelFields
+              defaultMake={driver.vehicle_make ?? ""}
+              defaultModel={driver.vehicle_model ?? ""}
+              required={vehicleRequired}
+            />
             <Input
               name="vehicle_year"
               label="Year"
@@ -127,9 +171,10 @@ export function DriverEditForm({ driver }: { driver: DriverDetail }) {
               min={2000}
               max={2030}
               defaultValue={driver.vehicle_year != null ? String(driver.vehicle_year) : ""}
+              required={vehicleRequired}
             />
-            <Input name="vehicle_color" label="Color" defaultValue={driver.vehicle_color ?? ""} />
-            <Input name="vehicle_plate" label="Plate" defaultValue={driver.vehicle_plate ?? ""} />
+            <Input name="vehicle_color" label="Color" defaultValue={driver.vehicle_color ?? ""} required={vehicleRequired} />
+            <Input name="vehicle_plate" label="Plate" defaultValue={driver.vehicle_plate ?? ""} required={vehicleRequired} />
             <Input name="seats" label="Seats" type="number" min={1} max={30} defaultValue={driver.seats != null ? String(driver.seats) : ""} />
           </div>
         </fieldset>

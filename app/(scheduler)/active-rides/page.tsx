@@ -12,7 +12,7 @@ export default async function ActiveRidesPage(): Promise<React.JSX.Element> {
   if (user.role.name === "support_team") redirect("/support-team");
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <h1 className="text-2xl font-bold">Active Rides</h1>
       <p className="mt-1 text-sm text-ink-500">
         Drivers currently on a ride, with live trip status and last reported location.

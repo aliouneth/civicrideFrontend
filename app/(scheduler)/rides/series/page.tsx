@@ -40,7 +40,7 @@ export default async function SeriesIndexPage() {
   const closed = data.filter((s) => s.open_count === 0);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div>
       <h1 className="text-2xl font-bold">Recurring groups</h1>
       <p className="mt-1 text-sm text-ink-500">
         Every ride created from a recurring request, grouped by its series. Bulk actions

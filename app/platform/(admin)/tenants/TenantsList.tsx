@@ -73,7 +73,7 @@ export function TenantsList() {
 
   if (error) {
     return (
-      <div className="min-h-dvh p-4 lg:p-6">
+      <div>
         <PlatformHeader />
         <div className="mt-6">
           <EmptyState title="Failed to load agencies" body={error} />
@@ -86,7 +86,7 @@ export function TenantsList() {
   }
 
   return (
-    <div className="min-h-dvh p-4 lg:p-6">
+    <div>
       <PlatformHeader />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">

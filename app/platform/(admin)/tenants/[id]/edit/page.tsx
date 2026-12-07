@@ -67,6 +67,7 @@ export default function EditAgencyPage() {
       currency: form.get("currency") || undefined,
       allow_driver_self_assignment: form.get("allow_driver_self_assignment") === "on",
       allow_support_team_ride_submission: form.get("allow_support_team_ride_submission") === "on",
+      agency_owns_fleet: form.get("agency_owns_fleet") === "on",
       supervisor: {
         name: supervisorName,
         email: supervisorEmail,
@@ -112,7 +113,7 @@ export default function EditAgencyPage() {
 
   if (error && !tenant) {
     return (
-      <div className="p-6">
+      <div>
         <EmptyState title="Could not load agency" body={error} />
         <Link href="/platform/dashboard" className="mt-4 inline-block font-semibold text-brand-700 hover:underline">Back to agencies</Link>
       </div>
@@ -122,7 +123,7 @@ export default function EditAgencyPage() {
   const tenantUsers: any[] = tenant?.users ?? [];
 
   return (
-    <div className="mx-auto w-full max-w-4xl p-6">
+    <div className="w-full">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
         <div className="flex items-center gap-3">
@@ -204,6 +205,11 @@ export default function EditAgencyPage() {
               name="allow_support_team_ride_submission"
               label="Allow Support Team to create rides?"
               defaultChecked={tenant?.settings?.allow_support_team_ride_submission === true}
+            />
+            <Checkbox
+              name="agency_owns_fleet"
+              label="Agency owns a vehicle fleet"
+              defaultChecked={tenant?.settings?.agency_owns_fleet === true}
             />
           </div>
         </section>

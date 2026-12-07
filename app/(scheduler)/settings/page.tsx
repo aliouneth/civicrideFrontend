@@ -15,6 +15,7 @@ export default function AgencySettingsPage() {
   const [allowed, setAllowed] = useState(false);
   const [allowSubmission, setAllowSubmission] = useState(false);
   const [allowSelfAssignment, setAllowSelfAssignment] = useState(false);
+  const [ownsFleet, setOwnsFleet] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,6 +36,7 @@ export default function AgencySettingsPage() {
         setAllowed(true);
         setAllowSubmission(tenant.settings?.allow_support_team_ride_submission === true);
         setAllowSelfAssignment(tenant.settings?.allow_driver_self_assignment === true);
+        setOwnsFleet(tenant.settings?.agency_owns_fleet === true);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : "Could not load agency settings.");
       } finally {
@@ -54,6 +56,7 @@ export default function AgencySettingsPage() {
         body: JSON.stringify({
           allow_support_team_ride_submission: allowSubmission,
           allow_driver_self_assignment: allowSelfAssignment,
+          agency_owns_fleet: ownsFleet,
         }),
       });
       setSaved(true);
@@ -70,7 +73,7 @@ export default function AgencySettingsPage() {
   if (!allowed) return null;
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div>
       <h1 className="text-2xl font-bold">Agency settings</h1>
       <p className="mt-1 text-sm text-ink-500">
         Control how drivers and agency staff can interact with the dispatch workflow.
@@ -102,6 +105,22 @@ export default function AgencySettingsPage() {
           />
           <p className="mt-2 text-sm text-ink-500">
             When enabled, Support Team users can submit rides that dispatch reviews before assignment.
+          </p>
+        </div>
+      </Card>
+
+      <Card className="mt-4">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">Fleet</h2>
+        <div className="mt-4">
+          <Checkbox
+            name="agency_owns_fleet"
+            label="Our agency owns vehicles for drivers?"
+            checked={ownsFleet}
+            onChange={(e) => { setOwnsFleet(e.target.checked); setSaved(false); }}
+          />
+          <p className="mt-2 text-sm text-ink-500">
+            When enabled, you can manage agency vehicles and assign one to each driver. Drivers
+            without an agency vehicle keep using their own car.
           </p>
         </div>
       </Card>

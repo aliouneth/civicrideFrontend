@@ -27,7 +27,7 @@ export default async function SupportTeamPage() {
   const canCreate = tenant?.settings?.allow_support_team_ride_submission === true;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">My Rides</h1>

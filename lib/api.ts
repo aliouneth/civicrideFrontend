@@ -117,6 +117,7 @@ export interface Tenant { name: string; slug: string }
 export interface TenantSettings {
   allow_driver_self_assignment?: boolean;
   allow_support_team_ride_submission?: boolean;
+  agency_owns_fleet?: boolean;
   timezone?: string;
   currency?: string;
 }
@@ -125,12 +126,37 @@ export interface TenantResponse extends Tenant {
 }
 /** Active Support Team user returned by GET /support-team-users. */
 export interface SupportUser { id: number; name: string; email: string }
+
+/** Agency-owned fleet vehicle (GET /vehicles, GET /drivers/:id). */
+export interface Vehicle {
+  id: number;
+  label: string | null;
+  make: string;
+  model: string;
+  year: number;
+  color: string;
+  plate: string;
+  seats: number;
+  type: string;
+  status: "active" | "maintenance" | "retired";
+  insurance_expiry: string | null;
+  registration_expiry: string | null;
+  notes: string | null;
+  drivers?: { id: number; user?: { id: number; name: string } }[];
+}
+
+export function vehicleLabel(v: Pick<Vehicle, "label" | "make" | "model" | "year" | "plate">): string {
+  const name = v.label?.trim() || [v.make, v.model, v.year].filter(Boolean).join(" ");
+  return `${name} · ${v.plate}`;
+}
+
 export interface DriverProfile {
   id: number;
   onboarding_status: string;
   tenant?: Tenant | null;
   availability: { weekday: number; start_time: string; end_time: string }[];
   documents: { id: number; type: string; file_path: string; mime_type: string | null; verified_at: string | null; created_at: string }[];
+  default_vehicle?: Vehicle | null;
 }
 export interface User {
   id: number; name: string; email: string; phone?: string | null;
@@ -149,6 +175,7 @@ export interface Assignment {
   id: number; driver_profile_id: number; assigned_at: string;
   unassigned_at: string | null; self_assigned: boolean;
   driver?: { id: number; user?: User };
+  vehicle?: Vehicle | null;
 }
 export interface RecurrenceRule {
   frequency: "daily" | "weekly" | "monthly";

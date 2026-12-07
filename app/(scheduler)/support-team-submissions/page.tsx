@@ -102,7 +102,7 @@ export default function SupportTeamSubmissionsPage() {
   if (!allowed) return null;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <h1 className="text-2xl font-bold">Support Team Submissions</h1>
       <p className="mt-1 text-sm text-ink-500">
         Review rides submitted by Support Team before they reach the dispatch board.

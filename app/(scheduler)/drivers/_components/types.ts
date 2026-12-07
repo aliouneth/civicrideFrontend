@@ -11,6 +11,8 @@ export interface DriverListItem {
   vehicle_year: number | null;
   vehicle_color: string | null;
   vehicle_plate: string | null;
+  default_vehicle_id?: number | null;
+  default_vehicle?: import("@/lib/api").Vehicle | null;
   seats: number | null;
   license_number: string | null;
   license_expiry: string | null;

@@ -28,7 +28,7 @@ export default async function AgencyDashboardPage() {
     : 0;
 
   return (
-    <div className="p-6">
+    <div>
       <h1 className="text-2xl font-bold mb-6">Agency Dashboard</h1>
 
       <div className="grid grid-cols-3 gap-4 mb-6">

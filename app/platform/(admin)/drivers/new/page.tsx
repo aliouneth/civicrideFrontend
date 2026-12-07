@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { HomeAddressAutocomplete } from "@/components/ui/HomeAddressAutocomplete";
+import { VehicleMakeModelFields } from "@/components/ui/VehicleMakeModelFields";
 import { useAddressLookup } from "@/lib/address-lookup";
 
 export default function NewDriverPage() {
@@ -52,6 +53,10 @@ export default function NewDriverPage() {
     setSaving(true);
     setError(null);
 
+    // Capture the form before awaiting: React clears currentTarget once the
+    // synchronous part of the event handler ends.
+    const formElement = e.currentTarget;
+
     if (!home.address.trim()) {
       setError("Home address is required.");
       setSaving(false);
@@ -64,7 +69,7 @@ export default function NewDriverPage() {
       return;
     }
 
-    const raw = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const raw = Object.fromEntries(new FormData(formElement).entries());
     const payload = {
       home_address: home.address.trim(),
       home_lat: coordinates.lat,
@@ -102,7 +107,7 @@ export default function NewDriverPage() {
   }
 
   return (
-    <div className="p-6 max-w-md">
+    <div className="max-w-md">
       <h1 className="text-2xl font-bold mb-6">New Driver</h1>
 
       <form onSubmit={handleSubmit}>
@@ -115,8 +120,7 @@ export default function NewDriverPage() {
           onSelect={home.select}
           onBlur={home.geocodeOnBlur}
         />
-        <Input name="vehicle_make" label="Make" defaultValue="" />
-        <Input name="vehicle_model" label="Model" defaultValue="" />
+        <VehicleMakeModelFields />
         <Input name="vehicle_year" type="number" step="any" label="Year" defaultValue="" />
         <Input name="vehicle_color" label="Color" defaultValue="" />
         <Input name="vehicle_plate" label="Plate" defaultValue="" />

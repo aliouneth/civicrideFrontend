@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { apiFromBrowser, ApiErrorResponse } from "@/lib/api";
+import { VehicleMakeModelFields } from "@/components/ui/VehicleMakeModelFields";
+import { apiFromBrowser, ApiErrorResponse, vehicleLabel, type Vehicle } from "@/lib/api";
 
 interface InitialData {
   name: string;
@@ -18,23 +19,11 @@ interface InitialData {
     vehicle_year: number;
     vehicle_color: string;
     vehicle_plate: string;
+    default_vehicle?: Vehicle | null;
   } | null;
 }
 
-export default function AccountEditForm({ initialData }: { initialData: {
-  name: string;
-  email: string;
-  phone: string | null;
-  driver_profile: {
-    license_number: string;
-    license_expiry: string;
-    vehicle_make: string;
-    vehicle_model: string;
-    vehicle_year: number;
-    vehicle_color: string;
-    vehicle_plate: string;
-  } | null;
-} }) {
+export default function AccountEditForm({ initialData, agencyOwnsFleet }: { initialData: InitialData; agencyOwnsFleet: boolean }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
@@ -53,6 +42,8 @@ export default function AccountEditForm({ initialData }: { initialData: {
   });
 
   const err = (name: string) => fieldErrors[name]?.[0];
+  const assignedVehicle = initialData.driver_profile?.default_vehicle ?? null;
+  const vehicleRequired = !(agencyOwnsFleet || assignedVehicle);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -92,11 +83,29 @@ export default function AccountEditForm({ initialData }: { initialData: {
       <Input name="phone" type="tel" label="Phone" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} error={err("phone")} hint="For dispatch SMS, e.g. +1 555 010 2030." />
       <Input name="license_number" label="License number" value={formData.license_number} onChange={e => setFormData({...formData, license_number: e.target.value})} error={err("license_number")} required />
       <Input name="license_expiry" type="date" label="License expiry" value={formData.license_expiry} onChange={e => setFormData({...formData, license_expiry: e.target.value})} error={err("license_expiry")} required />
-      <Input name="vehicle_make" label="Vehicle make" value={formData.vehicle_make} onChange={e => setFormData({...formData, vehicle_make: e.target.value})} error={err("vehicle_make")} required />
-      <Input name="vehicle_model" label="Vehicle model" value={formData.vehicle_model} onChange={e => setFormData({...formData, vehicle_model: e.target.value})} error={err("vehicle_model")} required />
-      <Input name="vehicle_year" type="number" label="Vehicle year" value={formData.vehicle_year} onChange={e => setFormData({...formData, vehicle_year: e.target.value})} error={err("vehicle_year")} min="1990" max={new Date().getFullYear() + 1} required />
-      <Input name="vehicle_color" label="Vehicle color" value={formData.vehicle_color} onChange={e => setFormData({...formData, vehicle_color: e.target.value})} error={err("vehicle_color")} required />
-      <Input name="vehicle_plate" label="License plate" value={formData.vehicle_plate} onChange={e => setFormData({...formData, vehicle_plate: e.target.value})} error={err("vehicle_plate")} required />
+      {assignedVehicle && (
+        <p className="rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink-700">
+          Agency vehicle: <span className="font-semibold">{vehicleLabel(assignedVehicle)}</span>
+        </p>
+      )}
+      {!assignedVehicle && agencyOwnsFleet && (
+        <p className="text-sm text-ink-500">
+          Your agency provides vehicles. Personal vehicle details are optional.
+        </p>
+      )}
+      <VehicleMakeModelFields
+        defaultMake={initialData?.driver_profile?.vehicle_make ?? ""}
+        defaultModel={initialData?.driver_profile?.vehicle_model ?? ""}
+        required={vehicleRequired}
+        makeError={err("vehicle_make")}
+        modelError={err("vehicle_model")}
+        makeLabel="Vehicle make"
+        modelLabel="Vehicle model"
+        onChange={(make, model) => setFormData((current) => ({ ...current, vehicle_make: make, vehicle_model: model }))}
+      />
+      <Input name="vehicle_year" type="number" label="Vehicle year" value={formData.vehicle_year} onChange={e => setFormData({...formData, vehicle_year: e.target.value})} error={err("vehicle_year")} min="1990" max={new Date().getFullYear() + 1} required={vehicleRequired} />
+      <Input name="vehicle_color" label="Vehicle color" value={formData.vehicle_color} onChange={e => setFormData({...formData, vehicle_color: e.target.value})} error={err("vehicle_color")} required={vehicleRequired} />
+      <Input name="vehicle_plate" label="License plate" value={formData.vehicle_plate} onChange={e => setFormData({...formData, vehicle_plate: e.target.value})} error={err("vehicle_plate")} required={vehicleRequired} />
       {formError && <p role="alert" className="text-sm font-medium text-bad-fg">{formError}</p>}
       <div className="flex gap-2">
         <Button type="submit" loading={saving} className="w-full">Save changes</Button>

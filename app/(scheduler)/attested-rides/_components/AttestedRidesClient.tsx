@@ -90,7 +90,7 @@ export function AttestedRidesClient({ timeZone }: { timeZone: string }) {
   }, [month, driverId]);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <div className="hidden print:flex items-center gap-3 mb-4">
         <Logo height={32} />
         <span className="text-lg font-bold text-brand-800">{agencyName}</span>
