@@ -43,7 +43,7 @@ const capabilities = [
   },
   {
     title: "Driver and fleet management",
-    description: "Keep profiles, availability, assignments, and ride history together.",
+    description: "Keep profiles and vehicles, availability, assignments, and ride history together.",
   },
   {
     title: "Live status updates",
