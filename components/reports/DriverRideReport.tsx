@@ -62,7 +62,7 @@ function RideList({ rides, timeZone }: { rides: Ride[]; timeZone: string }) {
               <p className="break-words">→ {ride.dropoff_address}</p>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2 text-xs text-ink-500">
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-500">
               <span>
                 Mileage <strong className="tnum font-semibold text-ink-900">{ride.mileage_claimed != null ? `${ride.mileage_claimed} mi` : "—"}</strong>
               </span>
