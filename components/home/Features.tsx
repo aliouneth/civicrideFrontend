@@ -63,8 +63,8 @@ export function Features() {
           <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700">
             What We Do
           </span>
-          <h2 className="text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
-            Built for counties with volunteer driving programs
+          <h2 className="text-6xl font-bold tracking-tight text-ink-900 sm:text-7xl">
+            Built to ease the burden of transportation coordination
           </h2>
           <p className="mt-4 text-lg text-ink-500">
             CivicRide is a transportation scheduling, dispatch, and drive system for counties
