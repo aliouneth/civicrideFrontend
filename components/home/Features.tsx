@@ -42,7 +42,7 @@ const capabilities = [
     description: "Take requests from staff and support teams, with dispatch review built in.",
   },
   {
-    title: "Volunteer driver management",
+    title: "Driver and fleet management",
     description: "Keep profiles, availability, assignments, and ride history together.",
   },
   {
