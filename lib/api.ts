@@ -258,6 +258,10 @@ export interface Ride {
   gps_distance_miles?: number | null;
   /** When the driver attested this trip in their monthly report; null until attested. */
   attested_at?: string | null;
+  /** Report rows: true when the server says this ride may be attested. */
+  is_attestable?: boolean;
+  /** Report rows: true when this ride is the split return leg of a roundtrip. */
+  is_return_leg?: boolean;
   /** Support Team users associated with this ride (on detail/submission responses). */
   support_users?: SupportUser[];
   /** IDs echoed by ride write endpoints, when supplied by the caller. */

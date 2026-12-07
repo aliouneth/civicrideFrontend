@@ -9,6 +9,7 @@ export interface DriverRideReportData {
     completed: number;
     cancelled: number;
     attested?: number;
+    attestable?: number;
     fare_cents: number;
     distance_miles: number;
     mileage_claimed?: number;
@@ -17,7 +18,20 @@ export interface DriverRideReportData {
   rides: Ride[];
 }
 
-export const ATTESTABLE_STATUSES = new Set(["completed", "cancelled"]);
+/**
+ * The server decides what may be claimed: completed trips, plus cancelled
+ * trips that were not a split return leg. A cancelled return was closed with
+ * its outbound and never driven, so it stays visible as cancelled but is not
+ * attestable or payable. The fallback mirrors the rule for older payloads.
+ */
+export function isAttestableRide(ride: Ride): boolean {
+  if (typeof ride.is_attestable === "boolean") {
+    return ride.is_attestable;
+  }
+
+  const code = ride.status?.code ?? "";
+  return code === "completed" || (code === "cancelled" && !ride.is_return_leg);
+}
 
 export const DISCLAIMER_TEXT = `I declare this account of daily expenses is true and correct. These are actual, reasonable and necessary expenses incurred by me in the performance of my duties required by the public service. No part of this account has been previously reimbursed to me. I certify that I have read and understand the Vehicle Usage Policy (Admin Rule AR05-01) and the Travel Regulation Policy (Admin Rule AR04-01) and do adhere to all provisions of them. These Admin Rules can be obtained from the County's intranet site on the County Executives page or contact your department head or supervisor for a copy.`;
 
@@ -51,9 +65,9 @@ export function DriverRidePrintReport({ report, rides, timeZone, generatedAt, ag
   agency?: string;
 }) {
   const summary = report.summary;
-  const pending = rides.filter((ride) =>
-    ATTESTABLE_STATUSES.has(ride.status?.code ?? "") && !ride.attested_at,
-  );
+  const eligible = rides.filter(isAttestableRide);
+  const pending = eligible.filter((ride) => !ride.attested_at);
+  const attestableCount = summary.attestable ?? eligible.length;
   const miles = rides.reduce((sum, ride) => sum + (ride.mileage_claimed ?? 0), 0);
 
   return (
@@ -84,9 +98,9 @@ export function DriverRidePrintReport({ report, rides, timeZone, generatedAt, ag
         <div>
           <dt className="text-[10px] font-semibold uppercase tracking-wide text-ink-500">Attested</dt>
           <dd className="tnum mt-0.5 font-semibold">
-            {summary.completed + summary.cancelled === 0
+            {attestableCount === 0
               ? "—"
-              : `${summary.attested ?? 0} / ${summary.completed + summary.cancelled}`}
+              : `${summary.attested ?? 0} / ${attestableCount}`}
           </dd>
         </div>
       </dl>
@@ -161,23 +175,25 @@ export function DriverRidePrintReport({ report, rides, timeZone, generatedAt, ag
         </p>
       )}
 
-      <div className="mt-6 border-t border-line pt-4 text-xs">
-        {pending.length > 0 ? (
-          <>
-            <p className="font-bold uppercase tracking-wide">Certification</p>
-            <p className="mt-1 leading-relaxed">{DISCLAIMER_TEXT}</p>
-            <div className="mt-8 grid grid-cols-2 gap-10">
-              <div className="border-t border-ink-900 pt-1">Driver signature</div>
-              <div className="border-t border-ink-900 pt-1">Date</div>
-            </div>
-          </>
-        ) : (
-          <p>
-            <span className="font-bold uppercase tracking-wide">Attestation:</span>{" "}
-            All eligible rides for this period were attested electronically.
-          </p>
-        )}
-      </div>
+      {attestableCount > 0 && (
+        <div className="mt-6 border-t border-line pt-4 text-xs">
+          {pending.length > 0 ? (
+            <>
+              <p className="font-bold uppercase tracking-wide">Certification</p>
+              <p className="mt-1 leading-relaxed">{DISCLAIMER_TEXT}</p>
+              <div className="mt-8 grid grid-cols-2 gap-10">
+                <div className="border-t border-ink-900 pt-1">Driver signature</div>
+                <div className="border-t border-ink-900 pt-1">Date</div>
+              </div>
+            </>
+          ) : (
+            <p>
+              <span className="font-bold uppercase tracking-wide">Attestation:</span>{" "}
+              All eligible rides for this period were attested electronically.
+            </p>
+          )}
+        </div>
+      )}
 
       <p className="mt-6 border-t border-line pt-2 text-[10px] text-ink-500">
         CivicRide · Confidential transportation record · {report.driver.name} · {reportMonthLabel(report.month)}

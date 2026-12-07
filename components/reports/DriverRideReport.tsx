@@ -8,9 +8,9 @@ import { statusMeta } from "@/lib/ride-status";
 import { currentMonthKey, formatDateTime, formatMoney } from "@/lib/format";
 import type { Ride } from "@/lib/api";
 import {
-  ATTESTABLE_STATUSES,
   DISCLAIMER_TEXT,
   DriverRidePrintReport,
+  isAttestableRide,
   reportMonthLabel,
   type DriverRideReportData,
 } from "./DriverRidePrintReport";
@@ -111,9 +111,10 @@ export function DriverRideReport({ mode, timeZone, agency }: { mode: "self" | "a
 
   // Support-team submissions are intake records, not completed trips.
   const visibleRides = report?.rides.filter((ride) => ride.status?.code !== "submitted_by_support_team") ?? [];
-  const pendingRides = visibleRides.filter((ride) =>
-    ATTESTABLE_STATUSES.has(ride.status?.code ?? "") && !ride.attested_at,
-  );
+  // Cancelled return legs stay in the list (as cancelled) but are not claimable.
+  const eligibleRides = visibleRides.filter(isAttestableRide);
+  const pendingRides = eligibleRides.filter((ride) => !ride.attested_at);
+  const attestableCount = report?.summary.attestable ?? eligibleRides.length;
   const allAttested = report !== null && pendingRides.length === 0;
 
   async function loadDrivers() {
@@ -157,7 +158,10 @@ export function DriverRideReport({ mode, timeZone, agency }: { mode: "self" | "a
         return {
           ...prev,
           rides,
-          summary: { ...prev.summary, attested: rides.filter((ride) => ride.attested_at).length },
+          summary: {
+            ...prev.summary,
+            attested: rides.filter((ride) => ride.attested_at && isAttestableRide(ride)).length,
+          },
         };
       });
       setAttestMessage(`${body.attested} ride(s) attested.`);
@@ -247,9 +251,9 @@ export function DriverRideReport({ mode, timeZone, agency }: { mode: "self" | "a
                 <span>
                   Attested{" "}
                   <strong className="font-semibold text-ink-900">
-                    {summary.completed + summary.cancelled === 0
+                    {attestableCount === 0
                       ? "—"
-                      : `${summary.attested ?? 0}/${summary.completed + summary.cancelled}`}
+                      : `${summary.attested ?? 0}/${attestableCount}`}
                   </strong>
                 </span>
                 <span>Distance <strong className="tnum font-semibold text-ink-900">{summary.distance_miles ?? 0} mi</strong></span>
