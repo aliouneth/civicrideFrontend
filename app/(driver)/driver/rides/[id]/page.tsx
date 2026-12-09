@@ -78,9 +78,8 @@ export default async function DriverRidePage({ params }: { params: Promise<{ id:
 
   return (
     <div>
-      <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">Ride #{ride.id}</h1>
-      </div>
+      {/* No page title: the rider, pickup time, and addresses carry the screen. */}
+      <h1 className="sr-only">Ride #{ride.id}</h1>
 
       {ride.trip_type === "roundtrip" && ride.return_pickup_at && (
         <p role="note" className="tnum mt-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800">
