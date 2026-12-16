@@ -11,6 +11,7 @@ type Props = {
   locations: ActiveDriverLocation[];
   selectedRideId: number | null;
   onSelect: (rideId: number) => void;
+  expanded?: boolean;
 };
 
 const DEFAULT_CENTER: [number, number] = [44.5, -89.5]; // Wisconsin-ish fallback
@@ -72,7 +73,17 @@ function FocusSelected({
   return null;
 }
 
-export default function ActiveRidesMap({ locations, selectedRideId, onSelect }: Props) {
+function ResizeOnExpand({ expanded }: { expanded: boolean }) {
+  const map = useMap();
+  useEffect(() => {
+    // Wait for the container CSS height transition/layout to settle, then recalc tiles.
+    const t = window.setTimeout(() => map.invalidateSize(), 50);
+    return () => window.clearTimeout(t);
+  }, [expanded, map]);
+  return null;
+}
+
+export default function ActiveRidesMap({ locations, selectedRideId, onSelect, expanded = false }: Props) {
   const plotted = useMemo(
     () => locations.filter((l) => l.latitude != null && l.longitude != null),
     [locations],
@@ -82,13 +93,15 @@ export default function ActiveRidesMap({ locations, selectedRideId, onSelect }: 
     [plotted],
   );
 
+  const height = expanded ? 960 : 480;
+
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-card">
       <MapContainer
         center={points[0] ?? DEFAULT_CENTER}
         zoom={points[0] ? 12 : DEFAULT_ZOOM}
         scrollWheelZoom
-        style={{ height: 480, width: "100%" }}
+        style={{ height, width: "100%" }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -96,6 +109,7 @@ export default function ActiveRidesMap({ locations, selectedRideId, onSelect }: 
         />
         <FitBounds points={points} />
         <FocusSelected locations={locations} selectedRideId={selectedRideId} />
+        <ResizeOnExpand expanded={expanded} />
         {plotted.map((loc) => {
           const active = loc.ride_id === selectedRideId;
           const meta = statusMeta(loc.status);

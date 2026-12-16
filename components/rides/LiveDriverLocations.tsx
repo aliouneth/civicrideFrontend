@@ -49,6 +49,7 @@ export function LiveDriverLocations() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mapExpanded, setMapExpanded] = useState(false);
 
   const refresh = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -115,11 +116,26 @@ export function LiveDriverLocations() {
         <p className="rounded-lg border border-bad-fg/25 bg-bad-bg px-3 py-2 text-sm text-bad-fg">{error}</p>
       )}
 
-      <ActiveRidesMap
-        locations={locations}
-        selectedRideId={selectedRideId}
-        onSelect={setSelectedRideId}
-      />
+      <div className="space-y-2">
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => setMapExpanded((v) => !v)}
+            className="rounded-lg border border-line bg-card px-3 py-1.5 text-sm font-medium text-ink-700 hover:bg-paper"
+            aria-pressed={mapExpanded}
+            aria-label={mapExpanded ? "Collapse map" : "Expand map"}
+            title={mapExpanded ? "Collapse map" : "Expand map"}
+          >
+            {mapExpanded ? "Collapse map" : "Expand map"}
+          </button>
+        </div>
+        <ActiveRidesMap
+          locations={locations}
+          selectedRideId={selectedRideId}
+          onSelect={setSelectedRideId}
+          expanded={mapExpanded}
+        />
+      </div>
 
       {locations.length === 0 && !loading ? (
         <p className="rounded-xl border border-line bg-card p-4 text-sm text-ink-500">
