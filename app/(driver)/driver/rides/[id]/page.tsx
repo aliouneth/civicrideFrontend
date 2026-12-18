@@ -81,14 +81,6 @@ export default async function DriverRidePage({ params }: { params: Promise<{ id:
       {/* No page title: the rider, pickup time, and addresses carry the screen. */}
       <h1 className="sr-only">Ride #{ride.id}</h1>
 
-      {ride.trip_type === "roundtrip" && ride.return_pickup_at && (
-        <p role="note" className="tnum mt-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-800">
-          ⇄ Round trip — you bring the passenger back at {formatDateTime(ride.return_pickup_at, session.timezone)}
-          {ride.return_ride_id ? (
-            <> (as <Link href={`/driver/rides/${ride.return_ride_id}`} className="underline">ride #{ride.return_ride_id}</Link>)</>
-          ) : " under this ride"}.
-        </p>
-      )}
       {ride.outbound_ride && (
         <p role="note" className="mt-3 rounded-xl border border-line bg-paper px-4 py-3 text-sm text-ink-500">
           ↩ This is the return leg of ride #{ride.outbound_ride.id}.
