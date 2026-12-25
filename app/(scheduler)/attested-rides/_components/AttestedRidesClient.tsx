@@ -119,6 +119,7 @@ export function AttestedRidesClient({ timeZone }: { timeZone: string }) {
     () => rows.reduce((sum, r) => sum + (Number(r.ride?.mileage_claimed) || 0), 0),
     [rows],
   );
+  const totalCostCents = mileageRateCents != null ? Math.round(totalClaimed * mileageRateCents) : null;
 
   const hasMismatch = useMemo(() => rows.some(mileageMismatch), [rows]);
 
@@ -314,6 +315,15 @@ export function AttestedRidesClient({ timeZone }: { timeZone: string }) {
                 );
               })}
             </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-line bg-ink-50/40 font-semibold text-ink-900">
+                <td className="px-3 py-2.5" colSpan={driverId ? 4 : 5}>Total</td>
+                <td className="tnum px-3 py-2.5 text-right">{totalClaimed.toFixed(1)} mi</td>
+                <td className="px-3 py-2.5" />
+                <td className="tnum px-3 py-2.5 text-right">{totalCostCents != null ? formatMoney(totalCostCents) : "—"}</td>
+                {consolidating && <td className="px-3 py-2.5 print:hidden" />}
+              </tr>
+            </tfoot>
           </table>
         </div>
       )}
