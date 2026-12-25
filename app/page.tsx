@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser, roleHome } from "@/lib/auth";
+import { getDriverSafetyStatus } from "@/lib/safetyStatus";
 import { Header } from "@/components/home/Header";
 import { Hero } from "@/components/home/Hero";
 import { Features } from "@/components/home/Features";
@@ -27,6 +28,10 @@ export default async function Home() {
   // Redirect authenticated users to their own workspace. Platform admins go
   // to the platform console, not the agency dispatch board.
   if (user) {
+    if (user.role.name === "driver") {
+      const safety = await getDriverSafetyStatus();
+      if (safety?.blocked) redirect("/driver/safety");
+    }
     redirect(roleHome(user));
   }
 

@@ -6,6 +6,7 @@ import type { NavLink } from "@/components/ui/NavLinks";
 import { Logo } from "@/components/ui/Logo";
 import { LogoutButton } from "@/components/ui/LogoutButton";
 import { DriverApprovalProvider } from "./_components/RequireApproved";
+import { getDriverSafetyStatus } from "@/lib/safetyStatus";
 
 export default async function DriverLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -13,6 +14,12 @@ export default async function DriverLayout({ children }: { children: React.React
   if (user.must_change_password) redirect("/password/change");
   if (user.is_platform_admin) redirect("/platform/dashboard");
   if (user.role.name !== "driver") redirect("/dashboard");
+
+  // Mandatory daily pre-trip check: block the driver shell (and any URL
+  // directly under /driver) until previous defects are resolved and today's
+  // inspection has passed.
+  const safety = await getDriverSafetyStatus();
+  if (safety?.blocked) redirect("/driver/safety");
 
   const onboardingStatus = user.driver_profile?.onboarding_status ?? "applied";
   const isApproved = onboardingStatus === "approved";

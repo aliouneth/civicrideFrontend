@@ -172,14 +172,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         const isDriver = role === "driver";
         const onboardingStatus = body.user.driver_profile?.onboarding_status ?? "applied";
         const isApproved = onboardingStatus === "approved";
+        // The daily pre-trip safety check takes precedence over the dashboard
+        // and over any "next" deep link on post-login.
+        const safetyBlocked = body.safety_status?.blocked === true;
         const defaultPath = isPlatformAdmin
           ? "/platform/dashboard"
           : isDriver
-            ? (isApproved ? "/driver" : "/driver/account")
+            ? (safetyBlocked ? "/driver/safety" : (isApproved ? "/driver" : "/driver/account"))
             : role === "support_team" ? "/support-team" : "/dashboard";
         // A platform admin must never be sent into an agency workspace, even
         // if a stale "next" parameter points at one.
-        router.push(isPlatformAdmin ? defaultPath : (params.get("next") ?? defaultPath));
+        router.push(isPlatformAdmin || safetyBlocked ? defaultPath : (params.get("next") ?? defaultPath));
       }
       router.refresh();
     } catch {

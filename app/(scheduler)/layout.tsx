@@ -6,6 +6,7 @@ import { NavLinks, type NavLink } from "@/components/ui/NavLinks";
 import { Logo } from "@/components/ui/Logo";
 import { LogoutButton } from "@/components/ui/LogoutButton";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { getDriverSafetyStatus } from "@/lib/safetyStatus";
 
 // Scheduler shell: navy brand rail on desktop, white tab bar on mobile.
 // Drivers are sent to /driver; Support Team gets a minimal submission shell.
@@ -28,7 +29,10 @@ export default async function SchedulerLayout({ children }: { children: React.Re
   if (user.must_change_password) redirect("/password/change");
   // Platform admins have a separate console; the agency rail is not theirs.
   if (user.is_platform_admin) redirect("/platform/dashboard");
-  if (user.role.name === "driver") redirect("/driver");
+  if (user.role.name === "driver") {
+    const safety = await getDriverSafetyStatus();
+    redirect(safety?.blocked ? "/driver/safety" : "/driver");
+  }
 
   // Tenant name for display plus the gate on Support Team ride creation.
   const role = user.role.name;
