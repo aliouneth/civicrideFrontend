@@ -11,6 +11,7 @@ interface Props {
   rideId: number;
   statusCode: string;
   passengerName: string;
+  isPast: boolean;
   defaultMileage?: number | null;
 }
 
@@ -31,7 +32,7 @@ const COMPLETABLE = ["pending", "assigned", "en_route", "at_pickup", "transporti
 /** Active cancellation reason code; the API rejects arbitrary strings. */
 const CANCEL_REASON = "other";
 
-export function RideCardActions({ rideId, statusCode, passengerName, defaultMileage = null }: Props) {
+export function RideCardActions({ rideId, statusCode, passengerName, isPast, defaultMileage = null }: Props) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -39,7 +40,7 @@ export function RideCardActions({ rideId, statusCode, passengerName, defaultMile
 
   const canEdit = EDITABLE.includes(statusCode);
   const canCancel = CANCELLABLE.includes(statusCode);
-  const canComplete = COMPLETABLE.includes(statusCode);
+  const canComplete = isPast && COMPLETABLE.includes(statusCode);
 
   async function cancel() {
     setSaving(true);

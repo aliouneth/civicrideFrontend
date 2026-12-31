@@ -26,6 +26,11 @@ export function statusMeta(code: string): StatusMeta {
   return RIDE_STATUS_META[code] ?? { label: code, classes: "bg-paper text-ink-500 border-line", dot: "bg-ink-500" };
 }
 
+/** True once the scheduled pickup time has passed (ride is in the past). */
+export function isPastRide(scheduledPickupAt: string, now: number = Date.now()): boolean {
+  return new Date(scheduledPickupAt).getTime() <= now;
+}
+
 /** Next legal actions for the driver execution UI, derived from the lifecycle graph. */
 export function nextDriverActions(code: string): { to: string; label: string; primary?: boolean }[] {
   switch (code) {

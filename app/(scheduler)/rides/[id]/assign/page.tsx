@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { apiFetch, type CursorPage, type Ride, type RideEvent } from "@/lib/api";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { isPastRide } from "@/lib/ride-status";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "@/components/rides/StatusBadge";
@@ -130,7 +131,7 @@ export default async function AssignPage({ params }: { params: Promise<{ id: str
             )}
           </div>
         </Card>
-        {COMPLETABLE.includes(ride.status.code) && (
+        {COMPLETABLE.includes(ride.status.code) && isPastRide(ride.scheduled_pickup_at) && (
           <Card className="mt-4">
             <h2 className="font-semibold">Completed without the app?</h2>
             <p className="mt-1 text-sm text-ink-500">

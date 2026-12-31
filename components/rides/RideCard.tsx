@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDateTime, formatMoney } from "@/lib/format";
+import { isPastRide } from "@/lib/ride-status";
 import type { Ride } from "@/lib/api";
 import { Card } from "@/components/ui/Card";
 import { StatusBadge } from "./StatusBadge";
@@ -62,6 +63,7 @@ export function RideCard({ ride, href, timeZone, hideActions }: {
             rideId={ride.id}
             statusCode={ride.status.code}
             passengerName={ride.passenger_info.name}
+            isPast={isPastRide(ride.scheduled_pickup_at)}
             defaultMileage={ride.mileage_claimed ?? ride.gps_distance_miles ?? ride.total_distance_miles ?? null}
           />
         </div>
