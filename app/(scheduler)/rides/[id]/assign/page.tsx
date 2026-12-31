@@ -10,9 +10,13 @@ import { StatusBadge } from "@/components/rides/StatusBadge";
 import { RideTimeline } from "@/components/rides/RideTimeline";
 import { SeriesChip } from "@/components/rides/SeriesChip";
 import { AssignmentPicker } from "@/components/rides/AssignmentPicker";
+import { CompleteRideButton } from "@/components/rides/CompleteRideButton";
 import { CancelRideButton } from "./_components/CancelRideButton";
 
 export const metadata: Metadata = { title: "Assign ride" };
+
+/** Active trips agency staff may close out when the driver had no system access. */
+const COMPLETABLE = ["pending", "assigned", "en_route", "at_pickup", "transporting", "at_destination"];
 
 interface DriverRow {
   id: number; user?: { name: string }; active_assignments_count?: number;
@@ -126,6 +130,23 @@ export default async function AssignPage({ params }: { params: Promise<{ id: str
             )}
           </div>
         </Card>
+        {COMPLETABLE.includes(ride.status.code) && (
+          <Card className="mt-4">
+            <h2 className="font-semibold">Completed without the app?</h2>
+            <p className="mt-1 text-sm text-ink-500">
+              If the driver completed this trip while CivicRide was unavailable, mark it completed here.
+              The activity log records who completed it and the mileage claimed.
+            </p>
+            <div className="mt-3">
+              <CompleteRideButton
+                rideId={ride.id}
+                passengerName={ride.passenger_info.name}
+                defaultMileage={ride.mileage_claimed ?? ride.gps_distance_miles ?? ride.total_distance_miles ?? null}
+                variant="accent"
+              />
+            </div>
+          </Card>
+        )}
       </div>
     </div>
   );

@@ -5,11 +5,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { CompleteRideButton } from "./CompleteRideButton";
 
 interface Props {
   rideId: number;
   statusCode: string;
   passengerName: string;
+  defaultMileage?: number | null;
 }
 
 /**
@@ -23,10 +25,13 @@ const EDITABLE = ["pending", "assigned"];
 /** Upcoming rides a dispatcher may still cancel (not yet picked up). */
 const CANCELLABLE = ["pending", "assigned", "en_route"];
 
+/** Active rides agency staff may close out when the driver had no system access. */
+const COMPLETABLE = ["pending", "assigned", "en_route", "at_pickup", "transporting", "at_destination"];
+
 /** Active cancellation reason code; the API rejects arbitrary strings. */
 const CANCEL_REASON = "other";
 
-export function RideCardActions({ rideId, statusCode, passengerName }: Props) {
+export function RideCardActions({ rideId, statusCode, passengerName, defaultMileage = null }: Props) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,6 +39,7 @@ export function RideCardActions({ rideId, statusCode, passengerName }: Props) {
 
   const canEdit = EDITABLE.includes(statusCode);
   const canCancel = CANCELLABLE.includes(statusCode);
+  const canComplete = COMPLETABLE.includes(statusCode);
 
   async function cancel() {
     setSaving(true);
@@ -80,6 +86,14 @@ export function RideCardActions({ rideId, statusCode, passengerName }: Props) {
         <Link href={`/rides/new?clone=${rideId}`}>
           <Button variant="ghost">Clone</Button>
         </Link>
+
+        {canComplete && (
+          <CompleteRideButton
+            rideId={rideId}
+            passengerName={passengerName}
+            defaultMileage={defaultMileage}
+          />
+        )}
 
         {canCancel && (
           <Button variant="dangerOutline" onClick={() => setConfirming(true)}>Cancel</Button>

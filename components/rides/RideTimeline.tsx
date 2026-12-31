@@ -17,6 +17,11 @@ export function RideTimeline({ events, timeZone }: { events: RideEvent[]; timeZo
               {e.actor && <span className="font-normal text-ink-500"> · by {e.actor.name}</span>}
             </p>
             <p className="tnum text-ink-500">{formatDateTime(e.created_at, timeZone)}</p>
+            {e.metadata?.completed_offline === true && (
+              <p className="mt-1 text-xs font-semibold text-ink-500">
+                Completed by agency — driver did not have system access
+              </p>
+            )}
             {typeof e.metadata?.note === "string" && <p className="mt-1">{e.metadata.note}</p>}
             {typeof e.metadata?.incident === "string" && (
               <p className="mt-1 font-medium text-bad-fg">Incident: {e.metadata.incident}</p>

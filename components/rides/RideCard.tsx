@@ -62,6 +62,7 @@ export function RideCard({ ride, href, timeZone, hideActions }: {
             rideId={ride.id}
             statusCode={ride.status.code}
             passengerName={ride.passenger_info.name}
+            defaultMileage={ride.mileage_claimed ?? ride.gps_distance_miles ?? ride.total_distance_miles ?? null}
           />
         </div>
       )}
